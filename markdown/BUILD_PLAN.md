@@ -239,6 +239,10 @@ holidays            id, start_day, end_day, ended_early_on
 
 Each answer blocks a specific milestone. Decide them now and record them in `markdown/decisions.md`.
 
+> **Status (29 Nov 2026): complete.** Every row in the table is decided and recorded in `decisions.md`,
+> all with the recommended answer. The screens with no design (below) are built in the existing style
+> and reviewed on the phone. Where later milestones say "no design, see M0", that is the rule.
+
 | Question                                                  | Blocks       | Recommended starting answer                                                                                                                                                                                                                 |
 | --------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Default check-in time (open in the product doc)           | M4, M8       | 9:00 pm, as in the product doc's example and the Settings design. You set your own in onboarding anyway                                                                                                                                     |

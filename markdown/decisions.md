@@ -1,0 +1,87 @@
+# Decisions
+
+One short entry per decision, newest at the bottom. Each names the build plan milestone it affects.
+
+## M0 — Open questions
+
+**Default check-in time (29 Nov 2026).** 9:00 pm. Onboarding pre-fills it and you can change it there or
+in Settings. Affects M4 and M8.
+
+**XP for a typical good day (29 Nov 2026).** About 60 to 80 XP. With `100 + 50 × level` XP per level,
+level 1→2 (150 XP) takes about two good days and level 10→11 (600 XP) about a week. This fits the
+"Good day starts at 50" default. Revisit the point values after the two weeks of daily use (M9).
+Affects M2 and M10.
+
+**Home-screen widget (29 Nov 2026).** Not in the MVP. It stays in Phase 3 (M19).
+
+**Holiday mode (29 Nov 2026).** In the MVP. The product doc lists it as one of the five core features,
+though the roadmap box leaves it out. It is built in M8, with the streak rules in M2.
+
+**Follow-up questions and activity history (29 Nov 2026).** In the MVP, as part of custom activities
+(M3). The history screen's current-streak tile waits for activity streaks in Phase 2 (M11).
+
+The rest of the M0 table was settled on 29 Nov 2026 by taking the plan's recommended answers:
+
+**Titles on Home.** The title text ("Apprentice") shows in the MVP, because the Home design leads with
+it. Colour themes stay in Phase 3. Affects M7 and M16.
+
+**Positive/negative wording.** The UI says **Nourishing / Draining**, as in the design. The domain
+calls them positive and negative. Affects M3.
+
+**Repeatable.** Once a day only in the MVP. The column exists, so "several times a day" can be added
+later. Affects M3 and M5.
+
+**Editing a check-in after saving.** Today's check-in can be reopened and changed until midnight. It
+replaces that day's XP ledger row, recalculated from the total before it. Older days are final;
+back-fill (M18) is for missed days only. Affects M5.
+
+**Combo multiplier.** Applies to positive XP only, so a combo never makes a slip cost more. The day's
+rating uses raw net points before any multiplier. Affects M10.
+
+**Comeback bonus.** Doubles the first positive activity ticked in that check-in (stored order).
+Affects M10.
+
+**Quest partial credit and steps.** A quest split into N steps pays `base ÷ N` per finished step. The
+bounty is paid only on the final step, so finishing stays the big moment. "Did a piece of it" on a
+quest with no steps asks you to split it, and the piece you did becomes step 1. Affects M6 and M12.
+
+**Quest bounty.** +5% of base per undone day, holiday days excluded, capped at +100% (double). It
+matches the Quest Board design: base 60 at 9 days is 87 XP ("45% more"), at 16 days 108. Affects M12.
+
+**Boss quests.** A quest older than 14 days becomes a boss, counted in calendar days including
+holidays. Boss health is steps left ÷ steps total. Affects M12.
+
+**Streak and today.** Today never breaks the streak until it's over. A past day with no check-in that
+isn't a holiday breaks it, or uses a shield once shields exist (Phase 2). Affects M2.
+
+**Your name on Home.** Onboarding asks for a first name (one extra field), editable in Settings.
+Affects M4 and M8.
+
+**Fonts.** Nunito (rounded sans, closest to the designs) via `@expo-google-fonts/nunito`, weights 400,
+600, 700 and 800. Check it against the PNGs before committing to it. Affects M1.
+
+**App name, package and scheme.** "Life Quest" (working name), package `com.williamw.lifequest`, scheme
+`lifequest`. The package can't change once the app is on Play, so revisit before any Play upload.
+Affects M1 and M9.
+
+**Crash reporting.** No Sentry. It would send data off the phone, against "data stays on the phone".
+Add it later only if crashes you can't reproduce become a problem. Affects M9.
+
+**Android Auto Backup.** Left on (Android's default). It backs up to your own Google account and is a
+safety net under the manual backup. It isn't guaranteed (it runs about daily, needs backup on in the
+phone's settings, and may not restore a side-loaded APK), so the manual backup stays the reliable way.
+Affects M8.
+
+**Haptics.** Yes, on check-in and level-up, with `expo-haptics`. Allow the `VIBRATE` permission,
+which Cupping blocks. Affects M5.
+
+**Screens with no design (29 Nov 2026).** Build them in the style of the seven designs (colours, type,
+round cards, pill buttons), as Cupping did for its safety screens, and review each on the phone. This
+covers the screens listed in the build plan's M0: onboarding, the check-in quest step, the Draining
+warning popup, the day summary and level-up, the quest add/edit, split and missed-deadline sheets, the
+full activities list and category management, the backup and restore confirmation, and the Phase 2 and
+3 screens. Treat this as the approval `CLAUDE.md` asks for, for these screens only. Any other screen
+without a design still needs asking first.
+
+**Distribution.** Side-load the `preview` APK for the MVP. It's for one person, and Play's closed-test
+rule (12 testers for 14 days) doesn't fit. Revisit if you want to share the app. Affects M9.
