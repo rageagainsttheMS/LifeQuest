@@ -355,6 +355,29 @@ above whether to wait for a design or follow the existing style.
 **Done when:** the app opens on the phone with themed tabs and fonts in light and dark mode, the
 database is created on first launch, `npm test` passes, and CI is green on a PR.
 
+> **Status (29 Nov 2026): built in code, not yet seen on a phone.** Lint, typecheck, Prettier, 38 Jest
+> tests, `expo-doctor` (20/20) and an Android bundle (`expo export`) all pass. Expo SDK 58.1.
+>
+> **Where things are.** `src/db/`: the `Db` interface (`types.ts`), `createDb.ts` (BEGIN/COMMIT
+> transactions behind a lock, so foreign keys stay on and nothing interleaves), `expoDb.ts` (app),
+> `testing/nodeDb.ts` (Jest, on better-sqlite3), `migrate.ts`, `migrations/0001_core.ts` and
+> `repos/settings.ts`, with tests. `DbProvider` opens and migrates `lifequest.db` through
+> `SQLiteProvider`. Settings are one row per key, validated by `src/domain/settings.ts`, so a new
+> setting needs no migration. Theme colours were sampled from the PNGs. The designs' muted grey
+> `#6B645B` failed 4.5:1 on the Settings panel, so it is `#635C54`. The stage guard is
+> `features/onboarding/stage.ts`. Until M4, the onboarding placeholder has one button that marks
+> onboarding done.
+>
+> **Differences from the plan.** The tab route is `(tabs)/check-in-tab` because `/check-in` is the
+> modal, like Cupping's `rate` tab and `review` modal. Stepper, TextField, YesNo and the segmented
+> toggle are left for M3, where they are first used, rather than built unused now. Icons are Feather
+> (line icons, matching the designs). The splash is the sprout on the logo green, so there is a colour
+> change into the cream app.
+>
+> **Still to do (needs you):** `eas init` (links the project to your Expo account), a development
+> build on the phone (`eas build --profile development --platform android` or `npx expo run:android`)
+> to check the tabs, fonts and dark mode, and branch protection on GitHub once CI has run on a PR.
+
 ---
 
 ## M2 — Game rules (TDD)

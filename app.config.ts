@@ -1,0 +1,58 @@
+import type { ExpoConfig } from "expo/config";
+
+// The logo's green (also the theme's primary colour), so the icon and splash match.
+const BRAND_GREEN = "#4E7D63";
+
+const config: ExpoConfig = {
+  name: "Life Quest",
+  slug: "lifequest",
+  version: "1.0.0",
+  orientation: "portrait",
+  icon: "./assets/images/icon.png",
+  scheme: "lifequest",
+  userInterfaceStyle: "automatic",
+  android: {
+    package: "com.williamw.lifequest",
+    adaptiveIcon: {
+      backgroundColor: BRAND_GREEN,
+      foregroundImage: "./assets/images/adaptive-foreground.png",
+      backgroundImage: "./assets/images/adaptive-background.png",
+    },
+    // The app is offline and on-device only. Notification and vibration permissions are added
+    // with their features (M5 haptics, M8 reminders). Block everything else a library might add.
+    permissions: [],
+    blockedPermissions: [
+      "android.permission.ACCESS_COARSE_LOCATION",
+      "android.permission.ACCESS_FINE_LOCATION",
+      "android.permission.CAMERA",
+      "android.permission.RECORD_AUDIO",
+      "android.permission.READ_EXTERNAL_STORAGE",
+      "android.permission.WRITE_EXTERNAL_STORAGE",
+      "android.permission.SYSTEM_ALERT_WINDOW",
+      // No ads and no advertising ID.
+      "com.google.android.gms.permission.AD_ID",
+    ],
+    predictiveBackGestureEnabled: false,
+  },
+  plugins: [
+    "expo-router",
+    [
+      "expo-splash-screen",
+      {
+        backgroundColor: BRAND_GREEN,
+        image: "./assets/images/adaptive-foreground.png",
+        imageWidth: 240,
+      },
+    ],
+    "expo-sqlite",
+  ],
+  // A build only takes updates with the same runtime version, so bump `version` whenever a change
+  // needs a new native build.
+  runtimeVersion: { policy: "appVersion" },
+  experiments: {
+    typedRoutes: true,
+    reactCompiler: true,
+  },
+};
+
+export default config;
