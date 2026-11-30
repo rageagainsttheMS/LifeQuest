@@ -83,5 +83,13 @@ full activities list and category management, the backup and restore confirmatio
 3 screens. Treat this as the approval `CLAUDE.md` asks for, for these screens only. Any other screen
 without a design still needs asking first.
 
+**Ending a holiday early (30 Nov 2026).** "End holiday now" on a day makes that day a normal day
+again: check-ins are expected from today, and today's check-in counts for the streak. A holiday
+ended before it starts is cancelled. Affects M2 and M8.
+
+**Greeting after midnight (30 Nov 2026).** Midnight to 5 am still says "Good evening", since that's
+the end of your day rather than the start of the next. Morning is 5 am to noon, afternoon noon to 5 pm.
+Affects M7.
+
 **Distribution.** Side-load the `preview` APK for the MVP. It's for one person, and Play's closed-test
 rule (12 testers for 14 days) doesn't fit. Revisit if you want to share the app. Affects M9.

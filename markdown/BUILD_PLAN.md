@@ -439,6 +439,23 @@ answers only for that activity's questions.
 
 **Done when:** every rule above has passing tests and `src/domain/` coverage is ≥ 90%.
 
+> **Status (30 Nov 2026): complete.** Written test-first (all seven suites failed before the code
+> existed). 133 Jest tests pass. Coverage across `src/domain/` and `src/db/` is 97.9% of lines.
+> Lint, typecheck and Prettier pass.
+>
+> **Where things are.** `src/domain/`: `dates.ts` (`Day` strings, counted in UTC so daylight saving
+> can't skip a day), `levels.ts` (`levelFor`, `applyXp` with the floor, `reapplyXp` for editing today,
+> `titleFor`, which returns a key; the words go in the copy file), `dayXp.ts`, `streaks.ts`,
+> `holidays.ts`, `quests.ts` and `checkIn.schema.ts` (plus `unknownAnswers` for the check that needs
+> the database). Two new limits are in `limits.ts`: 80 characters per quest step, at most 10 steps.
+>
+> **Choices made while building (recorded in `decisions.md`):** "End holiday now" makes that day a
+> normal day again, so today's check-in counts. Between midnight and 5 am, Home still says "Good
+> evening".
+>
+> **For M5 to handle:** `questsToAsk` sorts quests asked today to the back. When today's check-in is
+> reopened, pass in the quests asked earlier today so the same ones come up again.
+
 ---
 
 ## M3 — Activities

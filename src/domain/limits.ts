@@ -7,4 +7,8 @@ export const LIMITS = {
   nameMax: 40,
   /** Settings → "Quests asked each night". */
   questsPerNightMax: 5,
+  /** Length of one quest step ("call and book a time"). */
+  questStepMax: 80,
+  /** Most steps a quest can be split into. */
+  questStepsMax: 10,
 } as const;
