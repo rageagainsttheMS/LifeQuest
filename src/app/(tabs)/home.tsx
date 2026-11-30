@@ -3,7 +3,6 @@ import { ActivityIndicator, View } from "react-native";
 import { Button } from "@/components/Button";
 import { Screen } from "@/components/Screen";
 import { Text } from "@/components/Text";
-import { toDay } from "@/domain/dates";
 import { LIMITS } from "@/domain/limits";
 import { checkInStreak } from "@/domain/streaks";
 import { suggestActivities } from "@/domain/suggestions";
@@ -20,12 +19,12 @@ import { HomeView } from "@/features/home/HomeView";
 import { useLastLogged, useXpOnDay } from "@/features/home/useHome";
 import { useSettings } from "@/features/settings/useSettings";
 import { copy } from "@/lib/copy/en";
+import { useToday } from "@/lib/useToday";
 import { spacing } from "@/lib/theme/tokens";
 import { useTheme } from "@/lib/theme/ThemeProvider";
 
 export default function HomeScreen() {
-  const now = new Date();
-  const today = toDay(now);
+  const { now, today } = useToday();
   const { colors } = useTheme();
   const settings = useSettings();
   const total = useTotalXp();

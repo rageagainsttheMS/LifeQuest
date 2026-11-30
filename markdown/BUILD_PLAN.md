@@ -899,15 +899,45 @@ record the measurement in `decisions.md`.
 
 ### 9.5 Checks and build
 
-- [ ] `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` green on `main`
-- [ ] `npx expo-doctor` reports no issues, and `npx expo install --check` no mismatches
-- [ ] Coverage ≥ 90% on `src/domain/` and `src/db/`
-- [ ] No network calls in the bundle except the share sheet you open yourself
+- [x] `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` green (361 tests)
+- [x] `npx expo-doctor` reports no issues, and `npx expo install --check` no mismatches
+- [x] Coverage ≥ 90% on `src/domain/` and `src/db/` (99% of lines)
+- [x] No network calls in the bundle except the share sheet you open yourself (none in `src/`;
+      `INTERNET` is removed from preview and production builds)
 - [ ] `eas build --profile preview --platform android`, installed on the phone
 - [ ] A full day on the phone: reminder → check-in → summary → Home, plus a backup to Drive
 
 **Done when:** the preview APK is on your phone and you've started the two weeks of daily use. Note
 point values and anything annoying in `markdown/decisions.md` as you go; it feeds Phase 2.
+
+> **Status (30 Nov 2026): code done. The preview build and a day on the phone are yours to do.**
+>
+> **9.1 States.** Every screen has loading and error states with retry. The check-in and Settings
+> used to show a blank screen while loading, and the check-in stayed blank forever if a read failed.
+> Both now use `components/LoadState.tsx` (`Loading`, `LoadFailed` with retry and, in modals, Close).
+> `lib/useToday.ts` keeps "today" fresh on Home, Quests, Settings and activity history: it updates
+> when the app comes to the front and at midnight, so a screen left open overnight moves to the new
+> day.
+>
+> **9.2 Accessibility.** Every touchable has a role and a label: three sheet backdrops lacked a role.
+> The draggable rows have a fixed height (so dragging maps to rows), so their inputs cap text scaling
+> at 1.3×, the plan's target; all other text scales freely. Theme contrast is tested (4.5:1). Still
+> to check on the phone: TalkBack on the main screens, and 1.3× system text.
+>
+> **9.3 Performance.** `db/devSeed.ts` `seedYear` fills an empty install with a year of plausible use
+> (12 activities, a check-in about 9 days in 10, answers, quests). `db/__tests__/performance.test.ts`
+> times every screen's reads on it. In Node: Home 19 ms, Activities 1, history 2, check-in 1,
+> Quests 0, backup 6. No caching is needed. Development builds have "Developer: add a year of sample
+> data" at the bottom of Settings (empty installs only) to see it on the phone.
+>
+> **9.4 Assets.** Kept as supplied: `icon.png` is the 512 px Play Store icon and the adaptive
+> foreground is the 432 px xxxhdpi image, which is the size Android's launcher draws. Expo recommends
+> 1024 px for store listings; that only matters if the app goes on Play.
+>
+> **To finish M9 (you):** build and install the preview APK with `eas build --profile preview
+> --platform android` (it bundles the JavaScript, so it runs without your PC). Clear the app's storage
+> or uninstall the development build first if you want a fresh start, since both share the package
+> name. Then live a full day with it and back up to Drive.
 
 ---
 
@@ -1003,15 +1033,15 @@ and a config plugin) and record the choice in `decisions.md`.
 
 ## Completion checklist
 
-- [ ] M0 decisions recorded, and each design gap answered
-- [ ] M1 scaffold, theme, copy file, database foundation, navigation shell, CI green
-- [ ] M2 game rules tested (dates, XP and levels, day XP, streak, holidays, quests, check-in schema)
-- [ ] M3 activities, follow-up questions, archive, history
-- [ ] M4 first launch
-- [ ] M5 daily check-in with messages, follow-ups, quests, summary, level-up
-- [ ] M6 Quest Board basics
-- [ ] M7 Home, with suggestions from your own activities
-- [ ] M8 reminder, holiday mode, backup and restore
+- [x] M0 decisions recorded, and each design gap answered
+- [x] M1 scaffold, theme, copy file, database foundation, navigation shell, CI green
+- [x] M2 game rules tested (dates, XP and levels, day XP, streak, holidays, quests, check-in schema)
+- [x] M3 activities, follow-up questions, archive, history
+- [x] M4 first launch
+- [x] M5 daily check-in with messages, follow-ups, quests, summary, level-up
+- [x] M6 Quest Board basics
+- [x] M7 Home, with suggestions from your own activities
+- [x] M8 reminder, holiday mode, backup and restore
 - [ ] M9 hardening, preview build on the phone, two weeks of daily use started
 - [ ] Phase 2: M10 ratings and combos · M11 streaks and shields · M12 bounties and bosses · M13 achievements
 - [ ] Phase 3: M14 stats · M15 weekly quests · M16 titles and themes · M17 message pools · M18 back-fill and snooze · M19 widget

@@ -285,6 +285,15 @@ export const copy = {
       unreadable: "Couldn't read that file.",
     },
     saveFailed: "Couldn't save that. Try again.",
+    dev: {
+      seed: "Developer: add a year of sample data",
+      seedTitle: "Add a year of sample data?",
+      seedBody:
+        "Only on an install with no check-ins. For checking speed; restore a backup or reinstall to undo.",
+      seedConfirm: "Add it",
+      seeded: "A year of sample data was added.",
+      seedFailed: "Only works on an install with no check-ins.",
+    },
     version: (v: string) => `Life Quest ${v}`,
   },
 

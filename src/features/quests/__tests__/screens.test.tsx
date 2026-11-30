@@ -210,7 +210,10 @@ describe("Celebration", () => {
     expect(screen.getByText(text.celebrate.done)).toBeTruthy();
     expect(screen.getByText("+108 XP")).toBeTruthy();
     expect(screen.getByText(text.celebrate.levelUp(8))).toBeTruthy();
-    await fireEvent.press(screen.getByRole("button", { name: text.celebrate.continue }));
+    // The card's button and the backdrop both close it.
+    const nice = screen.getAllByRole("button", { name: text.celebrate.continue });
+    expect(nice).toHaveLength(2);
+    await fireEvent.press(nice[1]);
     expect(onClose).toHaveBeenCalled();
   });
 

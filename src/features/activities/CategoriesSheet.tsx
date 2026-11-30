@@ -72,6 +72,7 @@ export function CategoriesSheet({
           >
             {handle}
             <TextInput
+              maxFontSizeMultiplier={1.3}
               defaultValue={category.name}
               accessibilityLabel={text.rename}
               maxLength={LIMITS.categoryNameMax}

@@ -198,6 +198,7 @@ function EditorForm({
                 name={`questions.${index}.text`}
                 render={({ field }) => (
                   <TextInput
+                    maxFontSizeMultiplier={1.3}
                     value={field.value}
                     onChangeText={field.onChange}
                     placeholder={text.questionPlaceholder}

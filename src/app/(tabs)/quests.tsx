@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Alert } from "react-native";
 import { Screen } from "@/components/Screen";
 import type { QuestProgress, QuestSummary } from "@/db/repos/quests";
-import { toDay } from "@/domain/dates";
 import { LIMITS } from "@/domain/limits";
 import { levelFor } from "@/domain/levels";
 import { haptics } from "@/features/check-in/haptics";
@@ -19,8 +18,10 @@ import {
   useSaveQuest,
 } from "@/features/quests/useQuests";
 import { copy } from "@/lib/copy/en";
+import { useToday } from "@/lib/useToday";
 
 export default function QuestsScreen() {
+  const { today } = useToday();
   const open = useOpenQuests();
   const finished = useFinishedQuests();
   const create = useCreateQuest();
@@ -52,7 +53,7 @@ export default function QuestsScreen() {
       <QuestBoardView
         quests={open.data}
         finished={finished.data}
-        today={toDay(new Date())}
+        today={today}
         failed={open.isError}
         busy={create.isPending || progress.step.isPending || progress.done.isPending}
         onRetry={() => void open.refetch()}

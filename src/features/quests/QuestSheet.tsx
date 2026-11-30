@@ -186,6 +186,7 @@ function QuestForm({
             >
               {handle}
               <TextInput
+                maxFontSizeMultiplier={1.3}
                 value={row.text}
                 onChangeText={(value) =>
                   setRows((all) => all.map((r, i) => (i === index ? { ...r, text: value } : r)))

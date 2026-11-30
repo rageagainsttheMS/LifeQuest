@@ -43,6 +43,7 @@ function Burst({ info, onClose }: { info: CelebrationInfo; onClose: () => void }
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <Pressable
+        accessibilityRole="button"
         accessibilityLabel={text.continue}
         onPress={onClose}
         style={{

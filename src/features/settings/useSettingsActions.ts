@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useDb } from "@/db/DbProvider";
 import { exportBackup, parseBackup, restoreBackup } from "@/db/backup";
+import { seedYear } from "@/db/devSeed";
 import { endHoliday, saveHoliday } from "@/db/repos/holidays";
 import { toDay } from "@/domain/dates";
 import type { Holiday } from "@/domain/holidays";
@@ -55,4 +56,14 @@ export function useRestore() {
     onSuccess: () => queryClient.invalidateQueries(),
   });
   return { pick, restore };
+}
+
+/** Development builds only: a year of sample data, for checking speed on the phone. */
+export function useSeedYear() {
+  const db = useDb();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => seedYear(db, new Date()),
+    onSuccess: () => queryClient.invalidateQueries(),
+  });
 }

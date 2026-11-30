@@ -1,6 +1,8 @@
-import { useGlobalSearchParams } from "expo-router";
+import { router, useGlobalSearchParams } from "expo-router";
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import { LoadFailed, Loading } from "@/components/LoadState";
+import { Screen } from "@/components/Screen";
 import type { Activity, Category } from "@/db/repos/activities";
 import type { SaveCheckInResult } from "@/db/repos/checkIns";
 import type { QuestSummary } from "@/db/repos/quests";
@@ -103,7 +105,24 @@ export function CheckInProvider({ children }: { children: ReactNode }) {
     if (form && !result) void writeDraft(day, form);
   }, [day, form, result, writeDraft]);
 
-  if (!ready || form === null) return null;
+  const queries = [activities, categories, saved, draft, openQuests, answered, settings];
+  if (queries.some((q) => q.isError)) {
+    return (
+      <Screen>
+        <LoadFailed
+          onRetry={() => queries.forEach((q) => void q.refetch())}
+          onClose={() => router.back()}
+        />
+      </Screen>
+    );
+  }
+  if (!ready || form === null) {
+    return (
+      <Screen>
+        <Loading />
+      </Screen>
+    );
+  }
 
   const ticked = new Set(form.entries.map((e) => e.activityId));
   const value: CheckIn = {

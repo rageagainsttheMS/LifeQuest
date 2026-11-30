@@ -34,6 +34,12 @@ const config: ExpoConfig = {
       "android.permission.WRITE_EXTERNAL_STORAGE",
       "android.permission.SYSTEM_ALERT_WINDOW",
       "android.permission.VIBRATE",
+      // The app never uses the network: data stays on the phone. Development builds need it to
+      // load code from your PC, so only builds you use day to day block it (EAS sets the profile).
+      ...(process.env.EAS_BUILD_PROFILE === "preview" ||
+      process.env.EAS_BUILD_PROFILE === "production"
+        ? ["android.permission.INTERNET"]
+        : []),
       // No ads and no advertising ID.
       "com.google.android.gms.permission.AD_ID",
     ],

@@ -3,26 +3,33 @@ import { getPermissionsAsync } from "expo-notifications";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert } from "react-native";
+import { LoadFailed, Loading } from "@/components/LoadState";
 import { Screen } from "@/components/Screen";
 import { BackupError, summarizeBackup } from "@/db/backup";
 import { HolidayError } from "@/db/repos/holidays";
-import { toDay } from "@/domain/dates";
 import { useHolidays } from "@/features/check-in/useCheckInData";
 import { settingsHoliday } from "@/features/settings/holiday";
 import { SettingsView } from "@/features/settings/SettingsView";
-import { useBackup, useHolidayActions, useRestore } from "@/features/settings/useSettingsActions";
+import {
+  useBackup,
+  useHolidayActions,
+  useRestore,
+  useSeedYear,
+} from "@/features/settings/useSettingsActions";
 import { useSaveSettings, useSettings } from "@/features/settings/useSettings";
 import { formatDay } from "@/features/activities/formatDay";
 import { copy } from "@/lib/copy/en";
+import { useToday } from "@/lib/useToday";
 
 export default function SettingsScreen() {
-  const today = toDay(new Date());
+  const { today } = useToday();
   const settings = useSettings();
   const save = useSaveSettings();
   const holidays = useHolidays();
   const holidayActions = useHolidayActions();
   const backup = useBackup();
   const { pick, restore } = useRestore();
+  const seed = useSeedYear();
   const [notificationsAllowed, setNotificationsAllowed] = useState(true);
   const text = copy.settings;
 
@@ -32,7 +39,26 @@ export default function SettingsScreen() {
       .catch(() => {});
   }, []);
 
-  if (!settings.data || !holidays.data) return null;
+  if (settings.isError || holidays.isError) {
+    return (
+      <Screen>
+        <LoadFailed
+          onRetry={() => {
+            void settings.refetch();
+            void holidays.refetch();
+          }}
+          onClose={() => router.back()}
+        />
+      </Screen>
+    );
+  }
+  if (!settings.data || !holidays.data) {
+    return (
+      <Screen>
+        <Loading />
+      </Screen>
+    );
+  }
 
   const failed = (error: unknown) =>
     Alert.alert(
@@ -83,7 +109,8 @@ export default function SettingsScreen() {
           holidayActions.save.isPending ||
           holidayActions.end.isPending ||
           backup.isPending ||
-          restore.isPending
+          restore.isPending ||
+          seed.isPending
         }
         version={Constants.expoConfig?.version ?? ""}
         onBack={() => router.back()}
@@ -94,6 +121,22 @@ export default function SettingsScreen() {
         onEndHoliday={(id) => holidayActions.end.mutate(id, { onError: failed })}
         onBackup={() => backup.mutate(undefined, { onError: () => Alert.alert(text.backupFailed) })}
         onRestore={() => void startRestore()}
+        onSeedYear={
+          __DEV__
+            ? () =>
+                Alert.alert(text.dev.seedTitle, text.dev.seedBody, [
+                  { text: copy.common.cancel, style: "cancel" },
+                  {
+                    text: text.dev.seedConfirm,
+                    onPress: () =>
+                      seed.mutate(undefined, {
+                        onSuccess: () => Alert.alert(text.dev.seeded),
+                        onError: () => Alert.alert(text.dev.seedFailed),
+                      }),
+                  },
+                ])
+            : undefined
+        }
       />
     </Screen>
   );

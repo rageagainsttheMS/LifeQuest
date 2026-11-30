@@ -30,6 +30,7 @@ export function ActivityPopup({ activity, answers, onAnswer, onSave, onUntick }:
     <Modal visible transparent animationType="fade" onRequestClose={onSave} statusBarTranslucent>
       <View style={{ flex: 1, justifyContent: "center", padding: spacing.lg }}>
         <Pressable
+          accessibilityRole="button"
           accessibilityLabel={text.save}
           onPress={onSave}
           style={{ ...fill, backgroundColor: "rgba(0,0,0,0.35)" }}

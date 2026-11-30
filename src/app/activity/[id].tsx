@@ -1,7 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Screen } from "@/components/Screen";
-import { toDay } from "@/domain/dates";
 import { ActivityHistoryView } from "@/features/activities/ActivityHistoryView";
 import { ConnectedActivityEditor } from "@/features/activities/ConnectedActivityEditor";
 import {
@@ -9,10 +8,12 @@ import {
   useActivityHistory,
   useCategories,
 } from "@/features/activities/useActivities";
+import { useToday } from "@/lib/useToday";
 
 export default function ActivityHistoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const activityId = Number(id);
+  const { today } = useToday();
   const activity = useActivity(activityId);
   const history = useActivityHistory(activityId);
   const categories = useCategories();
@@ -27,7 +28,7 @@ export default function ActivityHistoryScreen() {
         activity={activity.data}
         categoryName={categoryName}
         history={history.data}
-        today={toDay(new Date())}
+        today={today}
         failed={activity.isError || history.isError}
         onRetry={() => {
           void activity.refetch();

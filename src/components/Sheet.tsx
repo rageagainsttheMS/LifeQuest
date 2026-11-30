@@ -33,6 +33,7 @@ export function Sheet({ visible, title, onClose, closeLabel, children }: Props) 
       {/* A modal is its own window, which Android does not resize for the keyboard, so pad. */}
       <KeyboardAvoidingView style={{ flex: 1, justifyContent: "flex-end" }} behavior="padding">
         <Pressable
+          accessibilityRole="button"
           accessibilityLabel={closeLabel ?? copy.common.cancel}
           onPress={onClose}
           style={{ ...fill, backgroundColor: "rgba(0,0,0,0.35)" }}

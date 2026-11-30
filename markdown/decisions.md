@@ -146,5 +146,15 @@ tables and columns. A future migration that reshapes data must also convert old 
 need it to load code from your PC. The app itself never uses the network. M9 decides whether to block
 it in preview and production builds. Affects M9.
 
+**INTERNET blocked in daily builds (30 Nov 2026).** Replaces the M8 note above. Preview and
+production builds remove `android.permission.INTERNET` (chosen by `EAS_BUILD_PROFILE` in
+`app.config.ts`). The app never uses the network, so this proves "data stays on the phone".
+Development builds keep it to load code from your PC. Sharing a backup still works: the share sheet
+hands the file to the app you pick, which does the uploading. Affects M9.
+
+**Performance (30 Nov 2026).** Measured with a seeded year (`seedYear`, about 330 check-ins): every
+screen's reads take 0–19 ms in Node. No caching or derived tables are needed. Re-measure on the phone
+with the developer seed button. Affects M9.
+
 **Distribution.** Side-load the `preview` APK for the MVP. It's for one person, and Play's closed-test
 rule (12 testers for 14 days) doesn't fit. Revisit if you want to share the app. Affects M9.

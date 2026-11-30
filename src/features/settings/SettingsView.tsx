@@ -37,6 +37,8 @@ type Props = {
   onEndHoliday: (id: number) => void;
   onBackup: () => void;
   onRestore: () => void;
+  /** Development builds only: fill an empty install with a year of data (BUILD_PLAN 9.3). */
+  onSeedYear?: () => void;
 };
 
 /**
@@ -56,6 +58,7 @@ export function SettingsView({
   onEndHoliday,
   onBackup,
   onRestore,
+  onSeedYear,
 }: Props) {
   const { colors } = useTheme();
   const text = copy.settings;
@@ -189,6 +192,10 @@ export function SettingsView({
         </View>
         <Text muted>{text.backupHelp}</Text>
       </View>
+
+      {onSeedYear ? (
+        <Button label={text.dev.seed} variant="outline" disabled={busy} onPress={onSeedYear} />
+      ) : null}
 
       <Text muted style={{ textAlign: "center" }}>
         {text.version(version)}
