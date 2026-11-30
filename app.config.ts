@@ -18,9 +18,13 @@ const config: ExpoConfig = {
       foregroundImage: "./assets/images/adaptive-foreground.png",
       backgroundImage: "./assets/images/adaptive-background.png",
     },
-    // The app is offline and on-device only. Notification and vibration permissions are added
-    // with their features (M5 haptics, M8 reminders). Block everything else a library might add.
-    permissions: [],
+    // The app is offline and on-device only. Only what it uses: notifications for the check-in
+    // reminder, and boot so scheduled reminders come back after a restart. Vibration joins with
+    // haptics in M5. Block everything else a library might add.
+    permissions: [
+      "android.permission.POST_NOTIFICATIONS",
+      "android.permission.RECEIVE_BOOT_COMPLETED",
+    ],
     blockedPermissions: [
       "android.permission.ACCESS_COARSE_LOCATION",
       "android.permission.ACCESS_FINE_LOCATION",
@@ -45,6 +49,8 @@ const config: ExpoConfig = {
       },
     ],
     "expo-sqlite",
+    // Local reminders only: no push, so no FCM. A white notification icon comes with M8.
+    ["expo-notifications", { color: BRAND_GREEN }],
   ],
   // A build only takes updates with the same runtime version, so bump `version` whenever a change
   // needs a new native build.

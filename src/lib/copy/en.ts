@@ -24,6 +24,70 @@ export const copy = {
     points,
   },
 
+  time: {
+    /** "21:00" → "9:00 pm", as in the Settings design. */
+    label: (time: string) => {
+      const [hour, minute] = time.split(":").map(Number);
+      const h12 = hour % 12 === 0 ? 12 : hour % 12;
+      return `${h12}:${String(minute).padStart(2, "0")} ${hour < 12 ? "am" : "pm"}`;
+    },
+    change: "Change",
+    pickerConfirm: "OK",
+    pickerCancel: "Cancel",
+  },
+
+  notifications: {
+    channelName: "Daily check-in",
+    channelDescription: "The evening reminder to check in.",
+  },
+
+  onboarding: {
+    next: "Next",
+    back: "Back",
+    step: (n: number, of: number) => `Step ${n} of ${of}`,
+    name: {
+      title: "Welcome to Life Quest",
+      body: "One check-in a day, points for what you did, and a character that grows with you. Setting up takes about a minute.",
+      label: "What should we call you?",
+      placeholder: "Your first name",
+    },
+    time: {
+      title: "When should we ask about your day?",
+      body: "Each evening a reminder asks “What did you do today?”. Pick a time when the day is mostly done.",
+      label: "Check-in reminder",
+      permissionNote:
+        "Next, your phone will ask whether Life Quest can send notifications. Allow it so the reminder can reach you.",
+    },
+    nourishing: {
+      title: "Three things you want to do more of",
+      body: "Each earns XP when you tick it at check-in. You can change them, and add more, any time.",
+      placeholders: ["Went for a run", "Meditated", "Cooked at home"],
+    },
+    draining: {
+      title: "One habit to break",
+      body: "It costs XP when you log it, but never a level. Write the message kindly: it's for you.",
+      placeholders: ["Doomscrolled past midnight"],
+    },
+    starter: {
+      number: (n: number) => `${n}`,
+      name: "Name",
+      points: "Points",
+      message: "Message when you log it (optional)",
+      successPlaceholder: "Your future self just high-fived you.",
+      warningPlaceholder: "Sleep is your superpower. Phone in the other room tonight?",
+      needsNames: "Give each one a name.",
+    },
+    ready: {
+      title: "You're ready",
+      greeting: (name: string) => (name ? `You're ready, ${name}` : "You're ready"),
+      body: (time: string) =>
+        `At ${time} each evening, Life Quest asks what you did. Tick it off, and watch your level grow.`,
+      start: "Start playing",
+      level: "Lv 1",
+    },
+    saveFailed: "Couldn't save that. Try again.",
+  },
+
   dates: {
     weekdaysShort: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
     monthsShort: [

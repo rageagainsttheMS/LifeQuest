@@ -124,38 +124,49 @@ export async function saveActivity(
   now: string,
   id?: number,
 ): Promise<number> {
+  return db.transaction((tx) => writeActivity(tx, input, now, id));
+}
+
+/**
+ * `saveActivity`'s work, for a caller that already holds a transaction (first launch saves its
+ * starter activities and its progress together).
+ */
+export async function writeActivity(
+  tx: Db,
+  input: ActivityInput,
+  now: string,
+  id?: number,
+): Promise<number> {
   const valid = activityInputSchema.parse(input);
-  return db.transaction(async (tx) => {
-    let activityId: number;
-    if (id === undefined) {
-      const sortOrder = await nextSortOrder(tx, "activities");
-      const result = await tx.run(
-        `INSERT INTO activities (name, icon, points, category_id, sort_order, created_at)
-         VALUES (?, ?, ?, ?, ?, ?)`,
-        [valid.name, valid.icon, valid.points, valid.categoryId, sortOrder, now],
-      );
-      activityId = result.lastInsertRowId;
-    } else {
-      const result = await tx.run(
-        "UPDATE activities SET name = ?, icon = ?, points = ?, category_id = ? WHERE id = ?",
-        [valid.name, valid.icon, valid.points, valid.categoryId, id],
-      );
-      if (result.changes === 0) throw new Error(`No activity ${id}`);
-      activityId = id;
-    }
+  let activityId: number;
+  if (id === undefined) {
+    const sortOrder = await nextSortOrder(tx, "activities");
+    const result = await tx.run(
+      `INSERT INTO activities (name, icon, points, category_id, sort_order, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [valid.name, valid.icon, valid.points, valid.categoryId, sortOrder, now],
+    );
+    activityId = result.lastInsertRowId;
+  } else {
+    const result = await tx.run(
+      "UPDATE activities SET name = ?, icon = ?, points = ?, category_id = ? WHERE id = ?",
+      [valid.name, valid.icon, valid.points, valid.categoryId, id],
+    );
+    if (result.changes === 0) throw new Error(`No activity ${id}`);
+    activityId = id;
+  }
 
-    // One message per activity in the MVP; pools come in M17.
-    await tx.run("DELETE FROM activity_messages WHERE activity_id = ?", [activityId]);
-    if (valid.message) {
-      await tx.run("INSERT INTO activity_messages (activity_id, text) VALUES (?, ?)", [
-        activityId,
-        valid.message,
-      ]);
-    }
+  // One message per activity in the MVP; pools come in M17.
+  await tx.run("DELETE FROM activity_messages WHERE activity_id = ?", [activityId]);
+  if (valid.message) {
+    await tx.run("INSERT INTO activity_messages (activity_id, text) VALUES (?, ?)", [
+      activityId,
+      valid.message,
+    ]);
+  }
 
-    await saveQuestions(tx, activityId, valid.questions);
-    return activityId;
-  });
+  await saveQuestions(tx, activityId, valid.questions);
+  return activityId;
 }
 
 async function saveQuestions(

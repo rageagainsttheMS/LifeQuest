@@ -3,6 +3,10 @@ import { LIMITS } from "./limits";
 
 export type ThemePreference = "system" | "light" | "dark";
 
+/** First launch (M4), in order. */
+export const ONBOARDING_STEPS = ["name", "time", "nourishing", "draining", "ready"] as const;
+export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
+
 /** "HH:MM", 24-hour clock. */
 const timeOfDay = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 
@@ -23,6 +27,8 @@ export const settingsSchema = z.object({
   theme: z.enum(["system", "light", "dark"]).default("system"),
   /** Set when first-launch setup (M4) is finished. */
   onboardingDone: z.boolean().default(false),
+  /** The first-launch step you reached, so leaving the app part-way resumes there. */
+  onboardingStep: z.enum(ONBOARDING_STEPS).default("name"),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;

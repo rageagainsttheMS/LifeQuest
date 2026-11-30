@@ -18,15 +18,18 @@ export async function getSettings(db: Db): Promise<Settings> {
 
 /** Saves the given settings, validated against the schema. Others are left alone. */
 export async function saveSettings(db: Db, changes: Partial<Settings>): Promise<Settings> {
-  const valid = settingsSchema.partial().parse(changes);
-  await db.transaction(async (tx) => {
-    for (const [key, value] of Object.entries(valid)) {
-      if (value === undefined) continue;
-      await tx.run(
-        "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value",
-        [key, JSON.stringify(value)],
-      );
-    }
-  });
+  await db.transaction((tx) => writeSettings(tx, changes));
   return getSettings(db);
+}
+
+/** `saveSettings`'s work, for a caller that already holds a transaction. */
+export async function writeSettings(tx: Db, changes: Partial<Settings>): Promise<void> {
+  const valid = settingsSchema.partial().parse(changes);
+  for (const [key, value] of Object.entries(valid)) {
+    if (value === undefined) continue;
+    await tx.run(
+      "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+      [key, JSON.stringify(value)],
+    );
+  }
 }

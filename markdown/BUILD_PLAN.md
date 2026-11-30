@@ -547,6 +547,34 @@ positive activities and one habit to break. You're playing within a minute."
 
 **Done when:** a fresh install goes from launch to Home in about a minute, with the reminder scheduled.
 
+> **Status (30 Nov 2026): built in code, not yet seen on a phone. Needs a new development build**
+> (it adds `expo-notifications` and `@expo/ui`, both native). 218 Jest tests, lint with no
+> warnings, typecheck, Prettier, `expo-doctor` 20/20 and an Android bundle pass. The generated
+> manifest has `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED`.
+>
+> **Where things are.** `features/onboarding/OnboardingView.tsx` (five steps, drawn from props),
+> `StarterCard.tsx`, `steps.ts` (order, Back rules, starter drafts, tested) and `useOnboarding.ts`.
+> The route is `app/(onboarding)/welcome.tsx`. `db/repos/onboarding.ts` `saveStarters` writes the
+> starter activities and the next step in one transaction. For that, `writeActivity` and
+> `writeSettings` were split out of the save functions. The step reached is the `onboardingStep`
+> setting, so leaving part-way resumes there. `domain/time.ts` handles "HH:MM"; `copy.time.label`
+> gives "9:00 pm". `components/TimeField.tsx` is the Settings design's time box, opening Expo UI's
+> `TimePickerDialog`. `features/notifications/permissions.ts` creates the "Daily check-in" channel
+> before asking, because Android 13+ won't show the prompt without one.
+>
+> **How it behaves.** Name (optional) → check-in time (9:00 pm pre-filled; Next asks for
+> notification permission, and a no still moves on) → three Nourishing activities (name required,
+> points +10 by default, message optional) → one Draining (−10) → "You're ready, William" → Home.
+> Back works on the time and Nourishing steps only. After the Nourishing activities are saved,
+> going back would create them twice.
+>
+> **Differences from the plan.** The reminder isn't scheduled yet: scheduling is built once, in M8,
+> with the holiday-aware 14-day schedule. M4 saves the time and gets the permission. The
+> notification uses the app icon until M8 adds a white notification icon.
+>
+> **Only a phone can confirm:** the permission prompt appearing on Android 13+, the Material time
+> picker's look, and the keyboard on the starter cards.
+
 ---
 
 ## M5 — Daily check-in
