@@ -49,6 +49,10 @@ const config: ExpoConfig = {
   // A build only takes updates with the same runtime version, so bump `version` whenever a change
   // needs a new native build.
   runtimeVersion: { policy: "appVersion" },
+  owner: "williamwrigleys-team",
+  extra: {
+    eas: { projectId: "4925e82e-fa38-4a12-9c79-0c4446142381" },
+  },
   experiments: {
     typedRoutes: true,
     reactCompiler: true,
