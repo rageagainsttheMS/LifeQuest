@@ -160,7 +160,10 @@ const quest = (overrides: Partial<QuestSummary> = {}): QuestSummary => ({
   archived: false,
   stepsTotal: 0,
   stepsDone: 0,
+  xpPaid: 0,
+  deadline: null,
   nextStep: null,
+  steps: [],
   ...overrides,
 });
 

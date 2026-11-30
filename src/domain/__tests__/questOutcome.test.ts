@@ -11,6 +11,7 @@ const quest = (overrides: Partial<QuestState> = {}): QuestState => ({
   archived: false,
   stepsTotal: 0,
   stepsDone: 0,
+  xpPaid: 0,
   ...overrides,
 });
 
@@ -31,7 +32,7 @@ describe("questOutcome", () => {
       stepsDone: 0,
       done: true,
     });
-    expect(questOutcome(quest({ stepsTotal: 3, stepsDone: 1 }), "done")).toEqual({
+    expect(questOutcome(quest({ stepsTotal: 3, stepsDone: 1, xpPaid: 20 }), "done")).toEqual({
       xp: 40,
       stepsTotal: 3,
       stepsDone: 3,
@@ -40,7 +41,7 @@ describe("questOutcome", () => {
   });
 
   it("Did a piece, on a quest with steps: pays the next step's share", () => {
-    expect(questOutcome(quest({ stepsTotal: 3, stepsDone: 1 }), "step")).toEqual({
+    expect(questOutcome(quest({ stepsTotal: 3, stepsDone: 1, xpPaid: 20 }), "step")).toEqual({
       xp: 20,
       stepsTotal: 3,
       stepsDone: 2,
@@ -49,7 +50,9 @@ describe("questOutcome", () => {
   });
 
   it("Did a piece, on its last step: finishes it", () => {
-    expect(questOutcome(quest({ baseReward: 100, stepsTotal: 3, stepsDone: 2 }), "step")).toEqual({
+    expect(
+      questOutcome(quest({ baseReward: 100, stepsTotal: 3, stepsDone: 2, xpPaid: 66 }), "step"),
+    ).toEqual({
       xp: 34,
       stepsTotal: 3,
       stepsDone: 3,

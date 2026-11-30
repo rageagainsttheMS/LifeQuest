@@ -1,4 +1,4 @@
-import { ageDays, completeReward, questsToAsk, stepRewards } from "../quests";
+import { ageDays, completeReward, nextStepReward, questsToAsk, stepRewards } from "../quests";
 import type { QuestState } from "../quests";
 
 const TODAY = "2026-11-29";
@@ -14,6 +14,7 @@ function quest(id: number, overrides: Partial<QuestState> = {}): QuestState {
     archived: false,
     stepsTotal: 0,
     stepsDone: 0,
+    xpPaid: 0,
     ...overrides,
   };
 }
@@ -91,12 +92,36 @@ describe("completeReward", () => {
     expect(completeReward(quest(1))).toBe(60);
   });
 
-  it("is what the unfinished steps were worth", () => {
-    expect(completeReward(quest(1, { stepsTotal: 3, stepsDone: 1 }))).toBe(40);
-    expect(completeReward(quest(1, { baseReward: 100, stepsTotal: 3, stepsDone: 2 }))).toBe(34);
+  it("is what's left of the base after the steps already paid", () => {
+    expect(completeReward(quest(1, { stepsTotal: 3, stepsDone: 1, xpPaid: 20 }))).toBe(40);
+    expect(
+      completeReward(quest(1, { baseReward: 100, stepsTotal: 3, stepsDone: 2, xpPaid: 66 })),
+    ).toBe(34);
   });
 
-  it("is 0 once every step is done", () => {
-    expect(completeReward(quest(1, { stepsTotal: 3, stepsDone: 3 }))).toBe(0);
+  it("is 0 once the whole base is paid", () => {
+    expect(completeReward(quest(1, { stepsTotal: 3, stepsDone: 3, xpPaid: 60 }))).toBe(0);
+  });
+
+  it("never goes below 0 when the reward is lowered after steps were paid", () => {
+    expect(
+      completeReward(quest(1, { baseReward: 30, stepsTotal: 3, stepsDone: 2, xpPaid: 40 })),
+    ).toBe(0);
+  });
+});
+
+describe("nextStepReward", () => {
+  it("splits what's left evenly over the unfinished steps", () => {
+    expect(nextStepReward(quest(1, { stepsTotal: 3, stepsDone: 1, xpPaid: 20 }))).toBe(20);
+  });
+
+  it("re-splits what's left when steps are added after some were paid", () => {
+    // 60 base, 20 paid for one step, then split again into 4 more steps: 40 over 4.
+    expect(nextStepReward(quest(1, { stepsTotal: 5, stepsDone: 1, xpPaid: 20 }))).toBe(10);
+  });
+
+  it("is 0 with no unfinished steps", () => {
+    expect(nextStepReward(quest(1))).toBe(0);
+    expect(nextStepReward(quest(1, { stepsTotal: 2, stepsDone: 2, xpPaid: 60 }))).toBe(0);
   });
 });

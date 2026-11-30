@@ -158,6 +158,73 @@ export const copy = {
     },
   },
 
+  quests: {
+    title: "Putting off",
+    subtitle: "Each day you wait, finishing is worth a little more.",
+    addPlaceholder: "Something you keep postponing…",
+    add: "Add",
+    xp: (xp: number) => `${xp} XP`,
+    age: (days: number) => (days === 0 ? "Added today" : days === 1 ? "1 day" : `${days} days`),
+    steps: (done: number, total: number) =>
+      done === 0
+        ? `${total} steps`
+        : done === 1
+          ? "one step done"
+          : `${done} of ${total} steps done`,
+    pinned: "Pinned",
+    due: (date: string) => `due ${date}`,
+    overdue: (date: string) => `was due ${date}`,
+    nextStep: "Next tiny step: ",
+    didStep: "Did that step",
+    split: "Split",
+    empty: "Nothing on the board. Add the things you keep putting off, and finishing them pays XP.",
+    finished: (n: number) => `Finished · ${n}`,
+    show: "Show",
+    hide: "Hide",
+    finishedRow: (date: string, xp: number) => `${date} · +${xp} XP`,
+    failed: "Couldn't save that. Try again.",
+    card: (name: string, detail: string, xp: number) => `${name}, ${detail}, ${xp} XP`,
+
+    sheet: {
+      title: "Quest",
+      name: "Name",
+      reward: "Reward",
+      rewardLess: "Smaller reward",
+      rewardMore: "Bigger reward",
+      rewardHelp: "Paid when it's done. Steps pay their share of it as you go.",
+      deadline: "Deadline (optional)",
+      noDeadline: "No deadline",
+      setDeadline: "Set a deadline",
+      clearDeadline: "Remove",
+      steps: "Steps",
+      stepsHelp: "Break it into tiny steps. Each one pays its share when you do it.",
+      doneSteps: (n: number) => (n === 1 ? "1 step done" : `${n} steps done`),
+      stepPlaceholder: "Call and book a time",
+      addStep: "+ Add a step",
+      removeStep: "Remove step",
+      moveStep: "Drag to reorder",
+      pin: "Ask about it every night",
+      pinHelp: "Pinned quests come first at check-in.",
+      save: "Save",
+      markDone: "Mark it done",
+      archive: "Remove from the board",
+      archiveTitle: "Remove this quest?",
+      archiveBody: "It leaves the board. Any XP it already paid stays.",
+      errors: {
+        name: "Give it a name.",
+        step: "Name each step, or remove it.",
+      },
+    },
+
+    celebrate: {
+      done: "Done!",
+      step: "One step closer",
+      xp: (xp: number) => `+${xp} XP`,
+      levelUp: (level: number) => `Level up! You're level ${level}`,
+      continue: "Nice",
+    },
+  },
+
   titles: {
     novice: "Novice",
     apprentice: "Apprentice",

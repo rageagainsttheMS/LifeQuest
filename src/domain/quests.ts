@@ -1,5 +1,16 @@
-import { daysBetween } from "./dates";
+import { z } from "zod";
+import { daysBetween, isDay } from "./dates";
 import type { Day } from "./dates";
+import { LIMITS } from "./limits";
+
+/** A quest as you add or edit it on the board. */
+export const questInputSchema = z.object({
+  name: z.string().trim().min(1).max(LIMITS.questNameMax),
+  baseReward: z.number().int().min(LIMITS.questRewardStep).max(LIMITS.questRewardMax),
+  deadline: z.string().refine(isDay, { message: "Not a valid day" }).nullable(),
+});
+
+export type QuestInput = z.infer<typeof questInputSchema>;
 
 /** What the quest rules need to know about a quest. */
 export type QuestState = {
@@ -13,6 +24,11 @@ export type QuestState = {
   /** 0 when the quest hasn't been split into steps. */
   stepsTotal: number;
   stepsDone: number;
+  /**
+   * Base reward already paid for finished steps. What's left of the base is split over the
+   * unfinished steps, so editing steps part-way can't make the steps add up to more or less.
+   */
+  xpPaid: number;
 };
 
 /**
@@ -92,22 +108,32 @@ export function questOutcome(
   }
   if (splitInto !== undefined) throw new Error("Only a quest with no steps can be split");
   const stepsDone = quest.stepsDone + 1;
+  const done = stepsDone >= quest.stepsTotal;
   return {
-    xp: stepRewards(quest.baseReward, quest.stepsTotal)[quest.stepsDone] ?? 0,
+    // The last step takes whatever is left, so the steps always add up to the base.
+    xp: done ? completeReward(quest) : nextStepReward(quest),
     stepsTotal: quest.stepsTotal,
     stepsDone,
-    done: stepsDone >= quest.stepsTotal,
+    done,
   };
 }
 
+/** What's left of the base reward (never below 0, if the reward was lowered part-way). */
+function remainingBase(quest: QuestState): number {
+  return Math.max(0, quest.baseReward - quest.xpPaid);
+}
+
+/** What the next unfinished step pays: what's left, split evenly over the unfinished steps. */
+export function nextStepReward(quest: QuestState): number {
+  const left = quest.stepsTotal - quest.stepsDone;
+  return left > 0 ? stepRewards(remainingBase(quest), left)[0] : 0;
+}
+
 /**
- * XP for finishing a quest now: whatever its unfinished steps were worth (the whole base when it
- * has no steps). The bounty is added on top of this in M12, and only here, so finishing stays the
- * big moment.
+ * XP for finishing a quest now: what's left of its base after the steps already paid (the whole
+ * base when none were). The bounty is added on top of this in M12, and only here, so finishing
+ * stays the big moment.
  */
 export function completeReward(quest: QuestState): number {
-  if (quest.stepsTotal === 0) return quest.baseReward;
-  return stepRewards(quest.baseReward, quest.stepsTotal)
-    .slice(quest.stepsDone)
-    .reduce((sum, xp) => sum + xp, 0);
+  return remainingBase(quest);
 }

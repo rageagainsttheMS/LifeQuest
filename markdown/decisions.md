@@ -108,5 +108,19 @@ their XP isn't paid twice. This replaces the M2 note about re-asking the same qu
 finishing it at 12:05 am saves the day before. The draft is kept until it's saved or a new day
 starts. Affects M5.
 
+**Quest step rewards follow what's left (30 Nov 2026).** Replaces the "base ÷ N per step" part of
+the M0 quest entry. Each quest tracks the base reward already paid for steps (`xpPaid`, from its
+step events). The next step pays what's left, split evenly over the unfinished steps; the last step,
+or Done, pays the rest. So adding, removing or renaming steps part-way, or changing the reward, can't
+make a quest pay more or less than its reward. With no edits it's the same as base ÷ N. Lowering the
+reward below what was already paid leaves nothing more to pay (never negative). M12's bounty is paid
+on top, only on finishing. Affects M5, M6 and M12.
+
+**Quest Board actions (30 Nov 2026).** A new quest from the quick-add field is worth 50 XP; edit it
+to change that (steps of 10, up to 500). "Did that step" and "Mark it done" on the board pay at once
+and count as that quest's progress for the day, so tonight's check-in doesn't ask about it again.
+They don't move the nightly rotation. "Remove from the board" archives the quest: XP it already paid
+stays. Affects M6.
+
 **Distribution.** Side-load the `preview` APK for the MVP. It's for one person, and Play's closed-test
 rule (12 testers for 14 days) doesn't fit. Revisit if you want to share the app. Affects M9.

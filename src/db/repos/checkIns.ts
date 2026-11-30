@@ -4,9 +4,8 @@ import { toDay } from "@/domain/dates";
 import type { Day } from "@/domain/dates";
 import { scoreDay } from "@/domain/dayXp";
 import { applyXp, reapplyXp } from "@/domain/levels";
-import { questOutcome } from "@/domain/quests";
 import type { Db } from "../types";
-import { getQuest } from "./quests";
+import { getQuest, recordQuestAnswer } from "./quests";
 
 export type SavedCheckIn = {
   kind: CheckInPayload["kind"];
@@ -179,46 +178,14 @@ export async function saveCheckIn(
       if (already) throw new Error(`Quest ${answer.questId} was already answered today`);
       const quest = await getQuest(tx, answer.questId);
       if (!quest) throw new Error(`Quest ${answer.questId} isn't open`);
-      const outcome = questOutcome(quest, answer.result, answer.split?.length);
-
-      if (answer.split) {
-        for (const [sortOrder, text] of answer.split.entries()) {
-          await tx.run(
-            "INSERT INTO quest_steps (quest_id, text, sort_order, done_at) VALUES (?, ?, ?, ?)",
-            [quest.id, text, sortOrder, sortOrder === 0 ? stamp : null],
-          );
-        }
-      } else if (answer.result === "step") {
-        await tx.run(
-          `UPDATE quest_steps SET done_at = ? WHERE id = (
-             SELECT id FROM quest_steps WHERE quest_id = ? AND done_at IS NULL
-             ORDER BY sort_order, id LIMIT 1)`,
-          [stamp, quest.id],
-        );
-      }
-      if (outcome.done) {
-        await tx.run("UPDATE quest_steps SET done_at = ? WHERE quest_id = ? AND done_at IS NULL", [
-          stamp,
-          quest.id,
-        ]);
-        await tx.run("UPDATE quests SET done_at = ? WHERE id = ?", [stamp, quest.id]);
-      }
-      await tx.run("UPDATE quests SET last_asked_day = ? WHERE id = ?", [payload.day, quest.id]);
-      const kind = outcome.done ? "done" : answer.result;
-      const { lastInsertRowId: eventId } = await tx.run(
-        "INSERT INTO quest_events (quest_id, day, kind, xp, created_at) VALUES (?, ?, ?, ?, ?)",
-        [quest.id, payload.day, kind, outcome.xp, stamp],
-      );
-      if (outcome.xp > 0) {
-        const paid = applyXp(total, outcome.xp);
-        total = paid.total;
-        questXp += paid.applied;
-        await tx.run(
-          `INSERT INTO xp_ledger (day, source, ref, raw, applied, created_at)
-           VALUES (?, 'quest', ?, ?, ?, ?)`,
-          [payload.day, String(eventId), outcome.xp, paid.applied, stamp],
-        );
-      }
+      const outcome = await recordQuestAnswer(tx, quest, answer.result, answer.split, {
+        day: payload.day,
+        stamp,
+        total,
+        asked: true,
+      });
+      total = outcome.total;
+      questXp += outcome.xp;
       if (answer.result !== "not_today") {
         questResults.push({
           questId: quest.id,

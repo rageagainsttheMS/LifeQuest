@@ -28,6 +28,7 @@ export const QUERY_KEYS = {
   totalXp: ["total-xp"] as const,
   holidays: ["holidays"] as const,
   openQuests: ["open-quests"] as const,
+  finishedQuests: ["finished-quests"] as const,
   questsAnsweredRoot: ["quests-answered"] as const,
   questsAnswered: (day: string) => ["quests-answered", day] as const,
 };

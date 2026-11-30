@@ -275,7 +275,13 @@ describe("listOpenQuests", () => {
         archived: false,
         stepsTotal: 2,
         stepsDone: 1,
+        xpPaid: 0,
+        deadline: null,
         nextStep: "Sweep",
+        steps: [
+          { id: expect.any(Number), text: "Empty it", done: true },
+          { id: expect.any(Number), text: "Sweep", done: false },
+        ],
       },
     ]);
   });

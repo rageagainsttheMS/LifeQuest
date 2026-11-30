@@ -701,6 +701,36 @@ archive. Marking done outside a check-in writes its own ledger row and event. Te
 **Done when:** you can add, split, step through, pin and finish quests from the board and from the
 check-in, and the check-in asks about at most three a night, rotating, pinned first.
 
+> **Status (30 Nov 2026): built in code, not yet seen on a phone.** No new native code (the date
+> picker is Expo UI, already in the M4 build). 307 Jest tests, lint with no warnings, typecheck,
+> Prettier, `expo-doctor` 20/20 and an Android bundle pass.
+>
+> **Where things are.** Rules: `domain/quests.ts` gains `questInputSchema`, `xpPaid` on
+> `QuestState`, and `nextStepReward`. Step rewards now split what's left of the reward (see
+> decisions.md). Database: `db/repos/quests.ts` adds `createQuest`, `updateQuest`, `setPinned`,
+> `archiveQuest`, `saveSteps` (unfinished steps only), `completeStep`, `completeQuest`,
+> `listFinishedQuests`, and `recordQuestAnswer`, which the check-in and the board share so both pay
+> the same way. A test checks a split at check-in and the rest from the board pays the reward
+> exactly. Screens: `features/quests/QuestBoardView`, `QuestSheet`, `Celebration`, `format.ts`
+> (tested) and `useQuests.ts`. `components/DateField` uses Expo UI's `DatePickerDialog`. The route is
+> `app/(tabs)/quests.tsx`.
+>
+> **How it behaves.** "Putting off": type a quest and tap Add (50 XP). Cards show a ring (steps done),
+> "16 days · one step done · Pinned · due 4 Dec" and the XP still to earn. Quests with steps show
+> "Next tiny step:" with **Did that step** and **Split**. Tapping a card opens the sheet: name, reward
+> (± 10), deadline, unfinished steps (drag to reorder, add, remove), "Ask about it every night"
+> (pin), Save, **Mark it done** and "Remove from the board". Split opens the same sheet with blank
+> steps. Done plays a burst of dots, "+60 XP" and any level-up; a step gets a smaller "One step
+> closer". Finished quests sit in a folded "Finished" list with what they earned.
+>
+> **Differences from the plan.** The ring shows steps done until M12 makes it the bounty. Boss cards
+> (the terracotta "Big one") come with M12, as planned. Deadlines are stored and shown ("was due 28
+> Nov" once passed); the missed-deadline prompt is M12. The celebration uses React Native's
+> `Animated`, not Reanimated, so it runs in tests.
+>
+> **Only a phone can confirm:** the date picker picking the right day, dragging steps in the sheet,
+> the celebration's look, and the quest step in tonight's check-in now that quests exist.
+
 ---
 
 ## M7 — Home
