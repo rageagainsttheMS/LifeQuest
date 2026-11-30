@@ -28,6 +28,8 @@ type Props = {
   onNothingNotable: () => void;
   onNext: () => void;
   onClose: () => void;
+  /** Open this activity's popup straight away (from a Home suggestion). */
+  initialOpenId?: number | null;
 };
 
 /** Check-in step 1 (design 2): tick what you did; each tick shows its message straight away. */
@@ -45,11 +47,12 @@ export function ActivitiesStepView({
   onNothingNotable,
   onNext,
   onClose,
+  initialOpenId = null,
 }: Props) {
   const { colors } = useTheme();
   const text = copy.checkIn;
   const [query, setQuery] = useState("");
-  const [openId, setOpenId] = useState<number | null>(null);
+  const [openId, setOpenId] = useState<number | null>(initialOpenId);
 
   const shown = filterActivities(activities, query);
   const { sections } = groupActivities(shown, categories);

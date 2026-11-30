@@ -209,3 +209,20 @@ export async function saveCheckIn(
     };
   });
 }
+
+/** The last day each activity was logged, for Home's suggestions. */
+export async function lastLoggedDays(db: Db): Promise<Map<number, Day>> {
+  const rows = await db.all<{ activity_id: number; day: string }>(
+    "SELECT activity_id, max(day) AS day FROM check_in_entries GROUP BY activity_id",
+  );
+  return new Map(rows.map((r) => [r.activity_id, r.day]));
+}
+
+/** All XP earned on a day: the check-in's and any quests'. */
+export async function xpOnDay(db: Db, day: Day): Promise<number> {
+  const row = await db.get<{ xp: number }>(
+    "SELECT coalesce(sum(applied), 0) AS xp FROM xp_ledger WHERE day = ?",
+    [day],
+  );
+  return row?.xp ?? 0;
+}

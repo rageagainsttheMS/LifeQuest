@@ -122,5 +122,11 @@ and count as that quest's progress for the day, so tonight's check-in doesn't as
 They don't move the nightly rotation. "Remove from the board" archives the quest: XP it already paid
 stays. Affects M6.
 
+**Home details (30 Nov 2026).** The Stats button is hidden until M14, so Home never leads to a
+placeholder. "Waiting for you" shows the two quests you've put off longest. A quest older than 14 days
+gets the red dot (the "Big one" of M12), others amber. The "checked in" and "on holiday" versions of
+the check-in card have no design, so they reuse the green card and the amber holiday colours. Affects
+M7.
+
 **Distribution.** Side-load the `preview` APK for the MVP. It's for one person, and Play's closed-test
 rule (12 testers for 14 days) doesn't fit. Revisit if you want to share the app. Affects M9.

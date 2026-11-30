@@ -2,7 +2,14 @@
 import type { ActivityInput } from "@/domain/activities";
 import type { CheckInPayload } from "@/domain/checkIn.schema";
 import { archiveActivity, getActivity, saveActivity } from "../repos/activities";
-import { checkInDays, getCheckIn, saveCheckIn, totalXp } from "../repos/checkIns";
+import {
+  checkInDays,
+  getCheckIn,
+  lastLoggedDays,
+  saveCheckIn,
+  totalXp,
+  xpOnDay,
+} from "../repos/checkIns";
 import { clearDraft, getDraft, saveDraft } from "../repos/drafts";
 import { listHolidays } from "../repos/holidays";
 import { listOpenQuests, questsAnsweredOn } from "../repos/quests";
@@ -309,5 +316,34 @@ describe("listHolidays", () => {
       { startDay: "2026-12-21", endDay: "2027-01-03", endedEarlyOn: "2026-12-26" },
       { startDay: "2027-03-01", endDay: "2027-03-03", endedEarlyOn: null },
     ]);
+  });
+});
+
+describe("lastLoggedDays and xpOnDay", () => {
+  it("give each activity's most recent day, and a day's XP from check-in and quests", async () => {
+    const { db, run, meditate } = await setUp();
+    await saveCheckIn(
+      db,
+      day({ day: "2026-11-27", entries: [{ activityId: run, answers: [] }] }),
+      NOW,
+    );
+    await saveCheckIn(
+      db,
+      day({
+        entries: [
+          { activityId: run, answers: [] },
+          { activityId: meditate, answers: [] },
+        ],
+        quests: [{ questId: await addQuest(db, "Call Grandma", 40), result: "done" }],
+      }),
+      NOW,
+    );
+    const last = await lastLoggedDays(db);
+    expect(last.get(run)).toBe(TODAY);
+    expect(last.get(meditate)).toBe(TODAY);
+    expect(last.size).toBe(2);
+    expect(await xpOnDay(db, TODAY)).toBe(45 + 40);
+    expect(await xpOnDay(db, "2026-11-27")).toBe(30);
+    expect(await xpOnDay(db, "2026-11-01")).toBe(0);
   });
 });

@@ -765,6 +765,34 @@ Design: `life-quest-1-home.png`.
 **Done when:** Home shows the right level, XP, streak, quests and suggestions on the phone, every
 button goes where it should, and tapping a suggestion opens the check-in with it ticked.
 
+> **Status (30 Nov 2026): built in code, not yet seen on a phone.** No new native code. 327 Jest
+> tests, lint with no warnings, typecheck, Prettier, `expo-doctor` 20/20 and an Android bundle pass.
+> Coverage of `src/domain/` and `src/db/` is 99% of lines.
+>
+> **Where things are.** Rules: `domain/suggestions.ts` (`suggestActivities`). Database:
+> `lastLoggedDays` and `xpOnDay` in `db/repos/checkIns.ts`. Screen: `features/home/HomeView.tsx`
+> (drawn from props), `format.ts` (date line, waiting quests, "Big one", holiday today; tested) and
+> `useHome.ts`. `components/Sprout.tsx` draws the sprout in the level ring. Route:
+> `app/(tabs)/home.tsx`. The check-in reads `?tick=<id>`: `CheckInProvider` ticks that activity, and
+> `ActivitiesStepView` opens its popup at once (`initialOpenId`).
+>
+> **How it behaves.** As in design 1: "Sunday, 29 November", "Good evening, William" (no name: "Good
+> evening"), the level ring with the sprout, "LEVEL 7", "Apprentice", "340 of 450 XP · 110 to go",
+> the streak chip (hidden at 0), and the green "How was your day?" card. After checking in, the card
+> becomes "Checked in today · +25 XP today. Rest well." with "Edit today's check-in". On a holiday
+> it's an amber "You're on holiday · Back on Mon 4 Jan" card. "Still time today" lists up to three
+> suggestions ("Went for a run · 4 days ago · +30 XP"); tapping one opens the check-in with it ticked
+> and its popup showing. They're hidden after checking in and on holidays. "Waiting for you" shows
+> the two oldest quests: a red dot over 14 days, amber otherwise. "See all" or a tap goes to Quests.
+>
+> **Differences from the plan.** The Stats button is hidden until M14 builds that screen (Settings
+> stays). The shield and "Today: Good" chips wait for M11 and M10. The check-in tab now always opens
+> the check-in, and Home's card says when it's an edit. Home's quest rows say "worth 45% more" once
+> M12 adds bounties.
+>
+> **Only a phone can confirm:** the layout against the design (ring size, type sizes), the sprout
+> drawing, and a suggestion opening its popup.
+
 ---
 
 ## M8 — Settings: reminder, holiday mode, backup

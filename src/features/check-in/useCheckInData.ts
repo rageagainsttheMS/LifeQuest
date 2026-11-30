@@ -84,6 +84,8 @@ export function useSaveCheckIn() {
           QUERY_KEYS.openQuests,
           QUERY_KEYS.questsAnsweredRoot,
           QUERY_KEYS.activityHistoryRoot,
+          QUERY_KEYS.lastLogged,
+          QUERY_KEYS.xpOnDayRoot,
         ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
       ),
   });

@@ -30,6 +30,7 @@ function useInvalidateQuests() {
         QUERY_KEYS.finishedQuests,
         QUERY_KEYS.questsAnsweredRoot,
         QUERY_KEYS.totalXp,
+        QUERY_KEYS.xpOnDayRoot,
       ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
     );
 }

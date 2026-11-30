@@ -298,3 +298,12 @@ describe("SummaryView", () => {
     expect(screen.getByText(text.summary.nothingNotableBody)).toBeTruthy();
   });
 });
+
+describe("opening from a Home suggestion", () => {
+  it("shows that activity's popup straight away", async () => {
+    await inTheme(
+      <ActivitiesStepView {...stepProps} form={tick(emptyCheckIn(), 1)} initialOpenId={1} />,
+    );
+    expect(screen.getByText("Your future self just high-fived you.")).toBeTruthy();
+  });
+});

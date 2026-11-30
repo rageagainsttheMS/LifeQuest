@@ -1,3 +1,4 @@
+import { useGlobalSearchParams } from "expo-router";
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import type { Activity, Category } from "@/db/repos/activities";
@@ -8,7 +9,7 @@ import type { Day } from "@/domain/dates";
 import { questsToAsk } from "@/domain/quests";
 import { useActivities, useCategories } from "@/features/activities/useActivities";
 import { useSettings } from "@/features/settings/useSettings";
-import { checkInFormSchema, emptyCheckIn, fromSaved } from "./form";
+import { checkInFormSchema, emptyCheckIn, fromSaved, tick } from "./form";
 import type { CheckInForm } from "./form";
 import {
   useCheckInDraft,
@@ -32,6 +33,10 @@ type CheckIn = {
   /** Set after saving, for the summary screen. */
   result: SaveCheckInResult | null;
   setResult: (result: SaveCheckInResult) => void;
+  /** An activity to open the popup for at once (from a Home suggestion), or null. */
+  openOnStart: number | null;
+  /** Forget `openOnStart` once used, so coming back to step 1 doesn't reopen it. */
+  clearOpenOnStart: () => void;
 };
 
 const Context = createContext<CheckIn | null>(null);
@@ -56,6 +61,8 @@ export function CheckInProvider({ children }: { children: ReactNode }) {
   const [form, setFormState] = useState<CheckInForm | null>(null);
   const [questIds, setQuestIds] = useState<number[]>([]);
   const [result, setResult] = useState<SaveCheckInResult | null>(null);
+  const [openOnStart, setOpenOnStart] = useState<number | null>(null);
+  const params = useGlobalSearchParams<{ tick?: string }>();
 
   const ready =
     activities.data &&
@@ -70,9 +77,18 @@ export function CheckInProvider({ children }: { children: ReactNode }) {
   if (ready && form === null) {
     const fromDraft =
       draft.data?.day === day ? checkInFormSchema.safeParse(draft.data.value) : null;
-    setFormState(
-      fromDraft?.success ? fromDraft.data : saved.data ? fromSaved(saved.data) : emptyCheckIn(),
-    );
+    let start = fromDraft?.success
+      ? fromDraft.data
+      : saved.data
+        ? fromSaved(saved.data)
+        : emptyCheckIn();
+    // Opened from a suggestion on Home: tick it and open its popup straight away.
+    const suggested = activities.data!.find((a) => a.id === Number(params.tick) && !a.archived);
+    if (suggested) {
+      start = tick(start, suggested.id);
+      setOpenOnStart(suggested.id);
+    }
+    setFormState(start);
     const alreadyAnswered = new Set(answered.data);
     setQuestIds(
       questsToAsk(
@@ -100,6 +116,8 @@ export function CheckInProvider({ children }: { children: ReactNode }) {
     quests: questIds.flatMap((id) => openQuests.data!.find((q) => q.id === id) ?? []),
     result,
     setResult,
+    openOnStart,
+    clearOpenOnStart: () => setOpenOnStart(null),
   };
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

@@ -26,4 +26,9 @@ export const LIMITS = {
   questStepMax: 80,
   /** Most steps a quest can be split into. */
   questStepsMax: 10,
+  /** A quest older than this many days is a "Big one" (red on Home; boss fights in M12). */
+  bossAgeDays: 14,
+  /** Home: quests under "Waiting for you", and activity suggestions. */
+  homeQuests: 2,
+  homeSuggestions: 3,
 } as const;

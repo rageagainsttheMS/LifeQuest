@@ -233,7 +233,59 @@ export const copy = {
     legend: "Legend",
   },
 
+  home: {
+    greeting: (part: "morning" | "afternoon" | "evening", name: string) =>
+      `Good ${part}${name ? `, ${name}` : ""}`,
+    level: (n: number) => `Level ${n}`,
+    progress: (into: number, needed: number, toGo: number) =>
+      `${into} of ${needed} XP · ${toGo} to go`,
+    levelA11y: (level: number, into: number, needed: number) =>
+      `Level ${level}, ${into} of ${needed} XP`,
+    streak: (days: number) => `${days}-day streak`,
+    checkIn: {
+      title: "How was your day?",
+      body: "A minute to look back, then rest.",
+      start: "Start check-in",
+    },
+    done: {
+      title: "Checked in today",
+      body: (xp: string) => `${xp} today. Rest well.`,
+      noXp: "Rest days count too. Your streak keeps going.",
+      edit: "Edit today's check-in",
+    },
+    holiday: {
+      title: "You're on holiday",
+      body: (back: string) =>
+        `Back on ${back}. No check-ins needed, and your streak is paused, not lost.`,
+    },
+    waiting: "Waiting for you",
+    seeAll: "See all",
+    suggestions: {
+      title: "Still time today",
+      daysAgo: (n: number | null) =>
+        n === null ? "Not yet" : n === 1 ? "Yesterday" : `${n} days ago`,
+      xp: (xp: string) => `${xp} XP`,
+      a11y: (name: string, when: string, xp: string) => `${name}, ${when}, ${xp} XP. Check in`,
+    },
+    loadFailed: "Couldn't load your day. Try again.",
+  },
+
   dates: {
+    weekdaysLong: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    monthsLong: [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December",
+    ],
     weekdaysShort: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
     monthsShort: [
       "Jan",

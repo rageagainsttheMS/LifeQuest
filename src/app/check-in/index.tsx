@@ -7,7 +7,8 @@ import { haptics } from "@/features/check-in/haptics";
 import { useFinishCheckIn } from "@/features/check-in/useFinishCheckIn";
 
 export default function CheckInActivities() {
-  const { form, setForm, activities, categories, quests, editing } = useCheckIn();
+  const { form, setForm, activities, categories, quests, editing, openOnStart, clearOpenOnStart } =
+    useCheckIn();
   const { finish, busy } = useFinishCheckIn();
 
   return (
@@ -18,6 +19,7 @@ export default function CheckInActivities() {
         form={form}
         xp={tally(form, activities)}
         editing={editing}
+        initialOpenId={openOnStart}
         hasQuests={quests.length > 0}
         busy={busy}
         onTick={(id) => {
@@ -30,7 +32,11 @@ export default function CheckInActivities() {
         }}
         onAnswer={(id, questionId, answer) => setForm((f) => setAnswer(f, id, questionId, answer))}
         onNothingNotable={() => finish("nothing_notable")}
-        onNext={() => (quests.length > 0 ? router.replace("/check-in/quests") : finish())}
+        onNext={() => {
+          clearOpenOnStart();
+          if (quests.length > 0) router.replace("/check-in/quests");
+          else finish();
+        }}
         onClose={() => router.back()}
       />
     </Screen>
