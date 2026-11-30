@@ -16,6 +16,8 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { DbProvider } from "@/db/DbProvider";
+import { setUpNotificationHandler } from "@/features/notifications/reminders";
+import { useReminderSync, useReminderTaps } from "@/features/notifications/useReminders";
 import { resolveStage } from "@/features/onboarding/stage";
 import { useSettings } from "@/features/settings/useSettings";
 import { queryClient } from "@/lib/query";
@@ -23,6 +25,8 @@ import { ThemeProvider, useTheme } from "@/lib/theme/ThemeProvider";
 
 // Hold the splash screen until the fonts, the database and the settings are ready.
 SplashScreen.preventAutoHideAsync();
+// Show the evening reminder even when the app is open.
+setUpNotificationHandler();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -71,6 +75,9 @@ function AppShell() {
   const { data: settings, error } = useSettings();
   const stage = resolveStage(settings);
   const { colors, scheme } = useTheme();
+  // Reminders only once first launch is done (it asks for the permission).
+  useReminderSync(stage === "app");
+  useReminderTaps(stage === "app");
 
   useEffect(() => {
     if (stage !== "loading" || error) SplashScreen.hide();

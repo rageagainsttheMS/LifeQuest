@@ -50,8 +50,9 @@ const config: ExpoConfig = {
       },
     ],
     "expo-sqlite",
-    // Local reminders only: no push, so no FCM. A white notification icon comes with M8.
-    ["expo-notifications", { color: BRAND_GREEN }],
+    // Local reminders only: no push, so no FCM. The icon is the sprout in white on transparent,
+    // which Android tints with the colour.
+    ["expo-notifications", { icon: "./assets/images/notification-icon.png", color: BRAND_GREEN }],
   ],
   // A build only takes updates with the same runtime version, so bump `version` whenever a change
   // needs a new native build.

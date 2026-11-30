@@ -833,6 +833,42 @@ migrated; a failed restore leaves the database untouched.
 **Done when:** the reminder arrives at the set time on the phone and opens the check-in, a holiday stops
 it and leaves the streak alone, and a backup restored on a fresh install brings everything back.
 
+> **Status (30 Nov 2026): built in code, not yet seen on a phone. Needs a new development build**
+> (`expo-file-system`, `expo-sharing` and `expo-document-picker` are native, and the notification icon
+> is a plugin setting). 359 Jest tests, lint with no warnings, typecheck, Prettier, `expo-doctor`
+> 20/20 and an Android bundle pass.
+>
+> **Where things are.** Rules: `domain/reminders.ts` (`reminderTimes`) and `holidayProblem` in
+> `domain/holidays.ts`. Database: `db/backup.ts` (export, `parseBackup`, `restoreBackup`,
+> `summarizeBackup`) and `db/repos/holidays.ts` (`saveHoliday`, `endHoliday`). Notifications:
+> `features/notifications/reminders.ts` (handler, `syncReminders`) and `useReminders.ts`
+> (`useReminderSync`, `useReminderTaps`, both in the root layout). Files: `features/backup/
+> backupFiles.ts` (cache file and share sheet; document picker and read). Screen:
+> `features/settings/SettingsView.tsx`, `holiday.ts` and `useSettingsActions.ts`; route
+> `app/settings.tsx`. `assets/images/notification-icon.png` is the white sprout.
+>
+> **How it behaves.** Reminders: the next 14 evenings at your time are scheduled as separate
+> notifications, skipping holiday days (looking further ahead so the first evening back gets one) and
+> today once you've checked in or the time has passed. They resync when the time, a holiday or
+> today's check-in changes, and when the app comes to the front. "What did you do today?" opens the
+> check-in, whether the app was open or closed. Settings, as in design 7: the reminder card with the
+> time box, "Paused Mon 21 Dec – Sun 3 Jan" during or before a holiday, and a warning if
+> notifications are off. Holiday mode: switching on starts a week from today. 3 days / 1 week / 2 weeks
+> keep the start; Custom shows From and Until; the summary reads "14 days off. Check-ins start again on
+> Mon 4 Jan…". Switching off ends it today (or cancels one not started). Then quests asked each night
+> (1–5), your name, appearance (System, Light, Dark), Back up and Restore, and the version. Back up
+> writes `lifequest-backup-YYYY-MM-DD.json` and opens the share sheet. Restore picks a file, checks it
+> and shows "It has 214 check-ins, 18 activities…" before replacing everything in one transaction. A
+> file that isn't a backup, is from a newer app or is damaged changes nothing.
+>
+> **Differences from the plan.** "Snooze for" (M18), "Good day starts at" and the Combo and Comeback
+> switches (M10) are hidden until they do something. Quests per night is a − 3 + stepper rather than
+> the design's dropdown. Holidays can't start in the past, run over 60 days or overlap.
+>
+> **Only a phone can confirm:** the reminder arriving at the time (Android may deliver a few minutes
+> late without the exact-alarm permission), tapping it with the app closed, the notification icon,
+> the share sheet and picker with Google Drive, and a restore on a fresh install.
+
 ---
 
 ## M9 — MVP hardening and first build

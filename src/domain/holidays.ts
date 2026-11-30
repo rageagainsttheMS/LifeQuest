@@ -1,4 +1,5 @@
 import { addDays, daysBetween } from "./dates";
+import { LIMITS } from "./limits";
 import type { Day } from "./dates";
 
 export type Holiday = {
@@ -62,4 +63,24 @@ export function overlaps(holiday: Holiday, others: Holiday[]): boolean {
     const otherLast = lastDayOff(other);
     return otherLast !== null && holiday.startDay <= otherLast && other.startDay <= last;
   });
+}
+
+export type HolidayProblem = "starts_in_past" | "ends_before_start" | "too_long" | "overlaps";
+
+/**
+ * What's wrong with a holiday, or null. It can't start before today (that would rewrite your
+ * streak), except one already under way keeping its start (`existingStart`). It runs at most
+ * `LIMITS.holidayMaxDays` and can't overlap another.
+ */
+export function holidayProblem(
+  holiday: Holiday,
+  others: Holiday[],
+  today: Day,
+  existingStart?: Day,
+): HolidayProblem | null {
+  if (holiday.startDay < today && holiday.startDay !== existingStart) return "starts_in_past";
+  if (holiday.endDay < holiday.startDay) return "ends_before_start";
+  if (daysBetween(holiday.startDay, holiday.endDay) + 1 > LIMITS.holidayMaxDays) return "too_long";
+  if (overlaps(holiday, others)) return "overlaps";
+  return null;
 }

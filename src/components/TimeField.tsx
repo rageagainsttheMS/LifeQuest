@@ -13,13 +13,15 @@ type Props = {
   value: TimeOfDay;
   onChange: (time: TimeOfDay) => void;
   label: string;
+  /** The small white box in the Settings reminder card. */
+  compact?: boolean;
 };
 
 /**
  * The time box from the Settings design ("09:00 PM" with a clock). Tapping it opens Android's
  * Material time picker (Expo UI's `TimePickerDialog`).
  */
-export function TimeField({ value, onChange, label }: Props) {
+export function TimeField({ value, onChange, label, compact }: Props) {
   const { colors } = useTheme();
   const [open, setOpen] = useState(false);
 
@@ -31,19 +33,25 @@ export function TimeField({ value, onChange, label }: Props) {
         accessibilityValue={{ text: copy.time.label(value) }}
         onPress={() => setOpen(true)}
         style={({ pressed }) => ({
-          minHeight: 64,
+          minHeight: compact ? 52 : 64,
+          gap: spacing.md,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
-          paddingHorizontal: spacing.xl,
+          paddingHorizontal: compact ? spacing.lg : spacing.xl,
           borderRadius: radius.md,
           borderWidth: 2,
           borderColor: colors.border,
-          backgroundColor: colors.field,
+          backgroundColor: compact ? colors.surface : colors.field,
           opacity: pressed ? 0.8 : 1,
         })}
       >
-        <Text variant="title">{copy.time.label(value)}</Text>
+        <Text
+          variant={compact ? "bodyStrong" : "title"}
+          style={compact ? { fontSize: 18 } : undefined}
+        >
+          {copy.time.label(value)}
+        </Text>
         <Feather name="clock" size={24} color={colors.text} />
       </Pressable>
       {open ? (

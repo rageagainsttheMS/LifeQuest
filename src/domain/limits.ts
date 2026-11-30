@@ -28,6 +28,11 @@ export const LIMITS = {
   questStepsMax: 10,
   /** A quest older than this many days is a "Big one" (red on Home; boss fights in M12). */
   bossAgeDays: 14,
+  /** Holiday mode: the longest a holiday can be. */
+  holidayMaxDays: 60,
+  /** Reminders scheduled ahead, and how far ahead to look (holidays skip days). */
+  remindersAhead: 14,
+  reminderLookaheadDays: 14 + 60,
   /** Home: quests under "Waiting for you", and activity suggestions. */
   homeQuests: 2,
   homeSuggestions: 3,

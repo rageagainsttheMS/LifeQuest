@@ -313,8 +313,13 @@ describe("listHolidays", () => {
       "INSERT INTO holidays (start_day, end_day, ended_early_on) VALUES ('2027-03-01', '2027-03-03', NULL), ('2026-12-21', '2027-01-03', '2026-12-26')",
     );
     expect(await listHolidays(db)).toEqual([
-      { startDay: "2026-12-21", endDay: "2027-01-03", endedEarlyOn: "2026-12-26" },
-      { startDay: "2027-03-01", endDay: "2027-03-03", endedEarlyOn: null },
+      {
+        id: expect.any(Number),
+        startDay: "2026-12-21",
+        endDay: "2027-01-03",
+        endedEarlyOn: "2026-12-26",
+      },
+      { id: expect.any(Number), startDay: "2027-03-01", endDay: "2027-03-03", endedEarlyOn: null },
     ]);
   });
 });

@@ -39,6 +39,8 @@ export const copy = {
   notifications: {
     channelName: "Daily check-in",
     channelDescription: "The evening reminder to check in.",
+    reminderTitle: "What did you do today?",
+    reminderBody: "A minute to look back, then rest.",
   },
 
   onboarding: {
@@ -223,6 +225,67 @@ export const copy = {
       levelUp: (level: number) => `Level up! You're level ${level}`,
       continue: "Nice",
     },
+  },
+
+  settings: {
+    reminder: {
+      label: "Daily check-in reminder",
+      change: "Change",
+      paused: (from: string, to: string) => `Paused ${from} – ${to}`,
+      noPermission:
+        "Notifications are off for Life Quest, so no reminder will arrive. Turn them on in your phone's settings.",
+    },
+    holiday: {
+      title: "Holiday mode",
+      subtitle: "No check-ins while you're away",
+      threeDays: "3 days",
+      oneWeek: "1 week",
+      twoWeeks: "2 weeks",
+      custom: "Custom",
+      from: "From",
+      until: "Until",
+      summaryLead: (days: number) => (days === 1 ? "1 day off." : `${days} days off.`),
+      summary: (back: string) =>
+        ` Check-ins start again on ${back}. Your streak and quest bounties are paused, not lost.`,
+      problems: {
+        starts_in_past: "A holiday can't start before today.",
+        ends_before_start: "The holiday has to end on or after the day it starts.",
+        too_long: "A holiday can be up to 60 days.",
+        overlaps: "That overlaps another holiday.",
+      },
+    },
+    questsPerNight: "Quests asked each night",
+    fewerQuests: "Fewer quests",
+    moreQuests: "More quests",
+    name: "Your name",
+    namePlaceholder: "For the greeting on Home",
+    appearance: "Appearance",
+    system: "System",
+    light: "Light",
+    dark: "Dark",
+    backup: "Back up",
+    restore: "Restore",
+    backupHelp:
+      "Back up saves everything to one file, and you choose where it goes, such as Google Drive. Restore replaces everything on this phone with a backup.",
+    backupTitle: "Life Quest backup",
+    restoreTitle: "Replace everything with this backup?",
+    restoreBody: (checkIns: number, activities: number, quests: number, last: string | null) =>
+      `It has ${checkIns} ${checkIns === 1 ? "check-in" : "check-ins"}, ${activities} ${
+        activities === 1 ? "activity" : "activities"
+      } and ${quests} ${quests === 1 ? "quest" : "quests"}${
+        last ? `, last check-in ${last}` : ""
+      }. Everything on this phone now will be replaced.`,
+    restoreConfirm: "Replace",
+    restored: "Restored. Everything is back.",
+    backupFailed: "Couldn't make the backup. Try again.",
+    restoreProblems: {
+      not_a_backup: "That file isn't a Life Quest backup.",
+      newer_app: "That backup is from a newer version of Life Quest. Update the app, then restore.",
+      corrupt: "That backup is damaged, so nothing was changed.",
+      unreadable: "Couldn't read that file.",
+    },
+    saveFailed: "Couldn't save that. Try again.",
+    version: (v: string) => `Life Quest ${v}`,
   },
 
   titles: {

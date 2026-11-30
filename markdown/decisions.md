@@ -128,5 +128,23 @@ gets the red dot (the "Big one" of M12), others amber. The "checked in" and "on 
 the check-in card have no design, so they reuse the green card and the amber holiday colours. Affects
 M7.
 
+**Reminders and holidays (30 Nov 2026).** The next 14 reminders are scheduled as separate dates
+(not one repeating alarm), so holidays and finished check-ins can be skipped. A holiday longer than
+the window still leaves reminders queued for after it. Delivery is Android's "best effort"
+(`setExactAndAllowWhileIdle`), so it may be a few minutes late. Asking for the exact-alarm permission
+isn't worth it for a daily nudge. Holidays start today or later (a past start would rewrite the
+streak), run at most 60 days, and can't overlap. Switching holiday mode on starts a week from today.
+Affects M8.
+
+**Backup format (30 Nov 2026).** One JSON file: `{ app: "lifequest", schemaVersion, exportedAt,
+tables }`, every table except drafts. Restoring checks the app name, refuses a newer schema, allows
+only known tables and columns (they go into SQL), and replaces everything in one transaction, so a
+bad file changes nothing. Older backups restore into today's tables, because migrations only add
+tables and columns. A future migration that reshapes data must also convert old backups. Affects M8.
+
+**INTERNET permission (30 Nov 2026).** Still in the manifest: Expo adds it, and development builds
+need it to load code from your PC. The app itself never uses the network. M9 decides whether to block
+it in preview and production builds. Affects M9.
+
 **Distribution.** Side-load the `preview` APK for the MVP. It's for one person, and Play's closed-test
 rule (12 testers for 14 days) doesn't fit. Revisit if you want to share the app. Affects M9.
