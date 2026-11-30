@@ -19,8 +19,8 @@ const config: ExpoConfig = {
       backgroundImage: "./assets/images/adaptive-background.png",
     },
     // The app is offline and on-device only. Only what it uses: notifications for the check-in
-    // reminder, and boot so scheduled reminders come back after a restart. Vibration joins with
-    // haptics in M5. Block everything else a library might add.
+    // reminder, and boot so scheduled reminders come back after a restart. Block everything else a
+    // library might add. Haptics use Android's own haptic feedback, which needs no VIBRATE.
     permissions: [
       "android.permission.POST_NOTIFICATIONS",
       "android.permission.RECEIVE_BOOT_COMPLETED",
@@ -33,6 +33,7 @@ const config: ExpoConfig = {
       "android.permission.READ_EXTERNAL_STORAGE",
       "android.permission.WRITE_EXTERNAL_STORAGE",
       "android.permission.SYSTEM_ALERT_WINDOW",
+      "android.permission.VIBRATE",
       // No ads and no advertising ID.
       "com.google.android.gms.permission.AD_ID",
     ],

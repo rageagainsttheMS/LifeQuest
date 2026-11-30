@@ -25,6 +25,7 @@ product doc asks.
 | XP and levels                               | MVP   | M2, M5   |
 | Check-in streak                             | MVP   | M2, M7   |
 | Holiday mode (one of the five core features) | MVP   | M8       |
+| Suggestions on Home (added 30 Nov 2026)     | MVP   | M7       |
 | Backup and restore                          | MVP   | M8       |
 | Clean streaks, activity streaks             | 2     | M11      |
 | Combos, comeback bonus                      | 2     | M10      |
@@ -629,6 +630,41 @@ rather than adds; the floor applies; a quest done in the check-in pays once.
 minute on the phone, the XP and level on Home move, "Nothing notable today" keeps the streak, and
 reopening today's check-in edits it without double-counting.
 
+> **Status (30 Nov 2026): built in code, not yet seen on a phone. Needs a new development build**
+> (`expo-haptics` is native). 271 Jest tests, lint with no warnings, typecheck, Prettier,
+> `expo-doctor` 20/20 and an Android bundle pass.
+>
+> **Where things are.** Database: `db/repos/checkIns.ts` `saveCheckIn` (one transaction:
+> validation, point snapshots, answers, XP with the floor, replacing an earlier save of the same day,
+> and quest answers with their steps and rewards), `getCheckIn`, `totalXp` and `checkInDays`;
+> `db/repos/quests.ts` (`listOpenQuests`, `getQuest`, `questsAnsweredOn`; M6 adds the rest);
+> `db/repos/holidays.ts` (`listHolidays`); `db/repos/drafts.ts` with migration `0002_drafts`.
+> Rules: `domain/quests.ts` `questOutcome` (what Done / Did a piece / Not today does, including
+> splitting). Screens: `features/check-in/` has `CheckInProvider` (one check-in from open to summary),
+> `form.ts` (ticks, answers, tally, payload, draft schema; a small set of pure functions rather than
+> React Hook Form), `ActivitiesStepView`, `ActivityPopup`, `QuestsStepView`, `SummaryView`,
+> `LevelUpOverlay`, `CheckInHeader` and `haptics.ts`. Routes: `app/check-in/index`, `quests` and
+> `summary`.
+>
+> **How it behaves.** Tapping an activity ticks it and opens its popup at once: icon, "+30 XP", the
+> name, your message, and its yes/no questions. Draining ones show the warning in an amber box.
+> Tapping a ticked activity reopens the popup to change answers, or "I didn't do this" to untick.
+> The top bar shows the live tally. "Nothing notable today" asks once, then saves. Next goes to the
+> quests (only when some are due) or straight to the summary. Quests asked are fixed when the check-in
+> opens. Unanswered ones count as "Not today". "Did a piece" on a quest with no steps asks for a split.
+> The summary shows the day's XP, level and title with a ring, the streak and quest progress. A
+> level-up plays full screen first, with "You're now an Apprentice" when the title changes. The draft
+> is written after every change and restored if the app closes. Reopening today's check-in loads it
+> for editing (see decisions.md for quests).
+>
+> **Differences from the plan.** No haptics permission is needed (decisions.md). The level-up uses
+> React Native's `Animated`, not Reanimated, so it runs in tests too. Quests can't be added until M6,
+> so the quest step only appears once M6 exists. Home's "Edit today's check-in" comes with M7. Until
+> then, the check-in tab reopens today's check-in.
+>
+> **Only a phone can confirm:** the popup and level-up look, haptics, the draft after force-closing
+> the app, and the whole flow taking under a minute.
+
 ---
 
 ## M6 — Quest Board basics
@@ -681,10 +717,23 @@ Design: `life-quest-1-home.png`.
 - **Waiting for you:** the top two quests by age with a coloured dot (terracotta for bosses, amber
   otherwise), "16 days · one step done", and the reward. "See all" opens the Quests tab.
 - During a holiday, a holiday banner replaces the check-in card (no design, see M0).
-- `HomeView` drawn from props, with a test for each state (new user, done today, holiday).
+- **Suggestions** (added 30 Nov 2026; Product Design, "5. Suggestions on Home"; no design image, so
+  the existing style): up to three of your own Nourishing activities you could still do today, under
+  the check-in card. Each shows the name, when you last did it ("4 days ago", "Not yet") and its XP
+  ("+30 XP"). Tapping one opens the check-in with it already ticked, so its popup appears straight
+  away (`/check-in?tick=<id>`, which M5's check-in reads). Hidden once today's check-in is saved,
+  during a holiday, or when every Nourishing activity is done today. Never suggests anything you
+  didn't create.
+  - 🧪 `domain/suggestions.ts` `suggestActivities(activities, lastDone, loggedToday, today, max)`:
+    active, positive and not logged today; longest since last done first; never-logged after them;
+    ties by list order. Phase 2 (M11) puts an activity whose streak would break tonight first.
+  - 🧪 A repository query for each activity's last logged day (`max(day)` per activity in
+    `check_in_entries`).
+- `HomeView` drawn from props, with a test for each state (new user, done today, holiday, with and
+  without suggestions).
 
-**Done when:** Home shows the right level, XP, streak and quests on the phone, and every button goes
-where it should.
+**Done when:** Home shows the right level, XP, streak, quests and suggestions on the phone, every
+button goes where it should, and tapping a suggestion opens the check-in with it ticked.
 
 ---
 
@@ -867,7 +916,7 @@ and a config plugin) and record the choice in `decisions.md`.
 - [ ] M4 first launch
 - [ ] M5 daily check-in with messages, follow-ups, quests, summary, level-up
 - [ ] M6 Quest Board basics
-- [ ] M7 Home
+- [ ] M7 Home, with suggestions from your own activities
 - [ ] M8 reminder, holiday mode, backup and restore
 - [ ] M9 hardening, preview build on the phone, two weeks of daily use started
 - [ ] Phase 2: M10 ratings and combos · M11 streaks and shields · M12 bounties and bosses · M13 achievements

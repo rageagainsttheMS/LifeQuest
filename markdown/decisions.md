@@ -91,5 +91,22 @@ ended before it starts is cancelled. Affects M2 and M8.
 the end of your day rather than the start of the next. Morning is 5 am to noon, afternoon noon to 5 pm.
 Affects M7.
 
+**Suggestions on Home (30 Nov 2026).** Added to the MVP (M7). Home suggests up to three of your own
+Nourishing activities you haven't done today, longest since last done first. Only your own
+activities, never built-in ideas, to keep "no preset habits". Added to the Product Design doc as core
+feature 5. Its roadmap diagram still lists the MVP without it.
+
+**Haptics without VIBRATE (30 Nov 2026).** Replaces the M0 entry above. Haptics use
+`performAndroidHapticsAsync`, Android's own haptic feedback, which Expo's docs recommend over the
+vibrator and which needs no `VIBRATE` permission. So `VIBRATE` stays blocked. Affects M5.
+
+**Reopening today's check-in and quests (30 Nov 2026).** Reopening today's check-in changes its
+activities and answers. Quests answered earlier that day stay answered: they aren't asked again, and
+their XP isn't paid twice. This replaces the M2 note about re-asking the same quests. Affects M5.
+
+**A check-in started before midnight (30 Nov 2026).** The day is fixed when the check-in opens, so
+finishing it at 12:05 am saves the day before. The draft is kept until it's saved or a new day
+starts. Affects M5.
+
 **Distribution.** Side-load the `preview` APK for the MVP. It's for one person, and Play's closed-test
 rule (12 testers for 14 days) doesn't fit. Revisit if you want to share the app. Affects M9.

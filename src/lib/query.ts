@@ -21,4 +21,13 @@ export const QUERY_KEYS = {
   activity: (id: number) => ["activity", id] as const,
   activityHistoryRoot: ["activity-history"] as const,
   activityHistory: (id: number) => ["activity-history", id] as const,
+  checkInRoot: ["check-in"] as const,
+  checkIn: (day: string) => ["check-in", day] as const,
+  checkInDraft: ["check-in-draft"] as const,
+  checkInDays: ["check-in-days"] as const,
+  totalXp: ["total-xp"] as const,
+  holidays: ["holidays"] as const,
+  openQuests: ["open-quests"] as const,
+  questsAnsweredRoot: ["quests-answered"] as const,
+  questsAnswered: (day: string) => ["quests-answered", day] as const,
 };

@@ -51,6 +51,55 @@ export function stepRewards(baseReward: number, stepsTotal: number): number[] {
   );
 }
 
+export type QuestAnswer = "done" | "step" | "not_today";
+
+export type QuestOutcome = { xp: number; stepsTotal: number; stepsDone: number; done: boolean };
+
+/**
+ * What an answer at check-in does to a quest. "Did a piece" moves to the next step, or, on a
+ * quest with no steps, splits it into `splitInto` steps with the first already done. Finishing
+ * the last step finishes the quest.
+ */
+export function questOutcome(
+  quest: QuestState,
+  answer: QuestAnswer,
+  splitInto?: number,
+): QuestOutcome {
+  if (quest.done || quest.archived) throw new Error(`Quest ${quest.id} isn't open`);
+  const unchanged = { stepsTotal: quest.stepsTotal, stepsDone: quest.stepsDone };
+
+  if (answer === "not_today") return { xp: 0, ...unchanged, done: false };
+
+  if (answer === "done") {
+    return {
+      xp: completeReward(quest),
+      stepsTotal: quest.stepsTotal,
+      stepsDone: quest.stepsTotal,
+      done: true,
+    };
+  }
+
+  if (quest.stepsTotal === 0) {
+    if (splitInto === undefined || splitInto < 2) {
+      throw new Error("A quest with no steps needs a split into at least 2");
+    }
+    return {
+      xp: stepRewards(quest.baseReward, splitInto)[0],
+      stepsTotal: splitInto,
+      stepsDone: 1,
+      done: false,
+    };
+  }
+  if (splitInto !== undefined) throw new Error("Only a quest with no steps can be split");
+  const stepsDone = quest.stepsDone + 1;
+  return {
+    xp: stepRewards(quest.baseReward, quest.stepsTotal)[quest.stepsDone] ?? 0,
+    stepsTotal: quest.stepsTotal,
+    stepsDone,
+    done: stepsDone >= quest.stepsTotal,
+  };
+}
+
 /**
  * XP for finishing a quest now: whatever its unfinished steps were worth (the whole base when it
  * has no steps). The bounty is added on top of this in M12, and only here, so finishing stays the

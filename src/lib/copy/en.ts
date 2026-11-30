@@ -88,6 +88,84 @@ export const copy = {
     saveFailed: "Couldn't save that. Try again.",
   },
 
+  checkIn: {
+    close: "Close",
+    title: "What did you do today?",
+    editTitle: "Today's check-in",
+    picked: (n: number) => `${n} picked`,
+    nothingNotable: "Nothing notable today",
+    nothingNotableTitle: "Nothing notable today?",
+    nothingNotableBody: "Your streak keeps going. No XP today, and that's fine.",
+    nothingNotableConfirm: "Save",
+    search: "Search activities",
+    noMatches: "No activities match.",
+    noActivities: "You have no activities yet. Add some in the Activities tab.",
+    tally: (xp: number) => `${xp < 0 ? "−" : "+"}${Math.abs(xp)} XP`,
+    nextQuests: "Next: your quests",
+    seeYourDay: "See your day",
+    saveFailed: "Couldn't save your check-in. Try again.",
+    progress: (step: number, of: number) => `Step ${step} of ${of}`,
+    row: (name: string, xp: string, ticked: boolean) =>
+      `${name}, ${xp} XP${ticked ? ", ticked" : ""}`,
+
+    popup: {
+      quickOnes: "A couple of quick ones",
+      yes: "Yes",
+      no: "No",
+      save: "Save",
+      untick: "I didn't do this",
+      xp: (xp: string) => `${xp} XP`,
+    },
+
+    quests: {
+      title: "Your quests",
+      body: "Any progress on these? Answering keeps the board moving.",
+      age: (days: number, xp: number) =>
+        `${days === 0 ? "Added today" : days === 1 ? "1 day" : `${days} days`} · ${xp} XP`,
+      nextStep: (step: string) => `Next tiny step: ${step}`,
+      done: "Done",
+      piece: "Did a piece",
+      notToday: "Not today",
+      splitTitle: "Split it into steps",
+      splitHelp: "The first is the piece you did. Add at least one more.",
+      firstStep: "The piece you did",
+      laterStep: (n: number) => `Step ${n}`,
+      addStep: "+ Add a step",
+      splitNeeded: "Name the piece you did and at least one more step.",
+    },
+
+    summary: {
+      today: "Today",
+      xp: (xp: number) => `${xp < 0 ? "−" : "+"}${Math.abs(xp)} XP`,
+      noXp: "No XP today",
+      nothingNotableBody: "Rest days count too. Your streak keeps going.",
+      level: (n: number) => `Level ${n}`,
+      progress: (into: number, needed: number, toGo: number) =>
+        `${into} of ${needed} XP · ${toGo} to go`,
+      streak: (days: number) => `${days}-day streak`,
+      questDone: (name: string) => `Finished: ${name}`,
+      questStep: (name: string) => `A step on: ${name}`,
+      questXp: (xp: number) => `+${xp} XP`,
+      done: "Done",
+      edit: "Edit today's check-in",
+    },
+
+    levelUp: {
+      title: "Level up!",
+      level: (n: number) => `Level ${n}`,
+      newTitle: (title: string) => `You're now ${/^[AEIOU]/.test(title) ? "an" : "a"} ${title}`,
+      continue: "Keep going",
+    },
+  },
+
+  titles: {
+    novice: "Novice",
+    apprentice: "Apprentice",
+    adventurer: "Adventurer",
+    hero: "Hero",
+    legend: "Legend",
+  },
+
   dates: {
     weekdaysShort: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
     monthsShort: [
