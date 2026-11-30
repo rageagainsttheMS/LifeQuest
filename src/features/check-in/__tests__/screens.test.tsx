@@ -56,6 +56,7 @@ const stepProps = {
   onTick: jest.fn(),
   onUntick: jest.fn(),
   onAnswer: jest.fn(),
+  onNote: jest.fn(),
   onNothingNotable: jest.fn(),
   onNext: jest.fn(),
   onClose: jest.fn(),
@@ -96,6 +97,19 @@ describe("ActivitiesStepView", () => {
     await fireEvent.press(screen.getByRole("checkbox", { name: /Went for a run/ }));
     await fireEvent.press(screen.getByRole("radio", { name: "Did you run 5 km or more? Yes" }));
     expect(onAnswer).toHaveBeenCalledWith(1, 10, true);
+  });
+
+  it("records a free-text note from the popup", async () => {
+    const onNote = jest.fn();
+    await inTheme(
+      <ActivitiesStepView {...stepProps} form={tick(emptyCheckIn(), 1)} onNote={onNote} />,
+    );
+    await fireEvent.press(screen.getByRole("checkbox", { name: /Went for a run/ }));
+    await fireEvent.changeText(
+      screen.getByLabelText(text.popup.noteLabel("Did you run 5 km or more?")),
+      "Along the river",
+    );
+    expect(onNote).toHaveBeenCalledWith(1, 10, "Along the river");
   });
 
   it("unticks from the popup", async () => {

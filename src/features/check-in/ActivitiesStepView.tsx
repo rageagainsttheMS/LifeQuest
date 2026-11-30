@@ -25,6 +25,7 @@ type Props = {
   onTick: (activityId: number) => void;
   onUntick: (activityId: number) => void;
   onAnswer: (activityId: number, questionId: number, answer: boolean | null) => void;
+  onNote: (activityId: number, questionId: number, note: string) => void;
   onNothingNotable: () => void;
   onNext: () => void;
   onClose: () => void;
@@ -44,6 +45,7 @@ export function ActivitiesStepView({
   onTick,
   onUntick,
   onAnswer,
+  onNote,
   onNothingNotable,
   onNext,
   onClose,
@@ -57,7 +59,7 @@ export function ActivitiesStepView({
   const shown = filterActivities(activities, query);
   const { sections } = groupActivities(shown, categories);
   const open = activities.find((a) => a.id === openId) ?? null;
-  const openAnswers = form.entries.find((e) => e.activityId === openId)?.answers ?? {};
+  const openEntry = form.entries.find((e) => e.activityId === openId);
 
   const press = (activity: Activity) => {
     if (!isTicked(form, activity.id)) onTick(activity.id);
@@ -159,8 +161,10 @@ export function ActivitiesStepView({
 
       <ActivityPopup
         activity={open}
-        answers={openAnswers}
+        answers={openEntry?.answers ?? {}}
+        notes={openEntry?.notes ?? {}}
         onAnswer={(questionId, answer) => open && onAnswer(open.id, questionId, answer)}
+        onNote={(questionId, note) => open && onNote(open.id, questionId, note)}
         onSave={() => setOpenId(null)}
         onUntick={() => {
           if (open) onUntick(open.id);

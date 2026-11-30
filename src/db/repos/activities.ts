@@ -1,5 +1,6 @@
 import { activityInputSchema } from "@/domain/activities";
 import type { ActivityInput } from "@/domain/activities";
+import { toSavedAnswer } from "@/domain/history";
 import type { HistoryEntry } from "@/domain/history";
 import { LIMITS } from "@/domain/limits";
 import type { Db } from "../types";
@@ -241,8 +242,13 @@ export async function activityHistory(db: Db, activityId: number): Promise<Activ
     "SELECT id, day, points FROM check_in_entries WHERE activity_id = ? ORDER BY day DESC",
     [activityId],
   );
-  const answers = await db.all<{ entry_id: number; question_id: number; answer: number }>(
-    `SELECT a.entry_id, a.question_id, a.answer
+  const answers = await db.all<{
+    entry_id: number;
+    question_id: number;
+    answer: number | null;
+    note: string | null;
+  }>(
+    `SELECT a.entry_id, a.question_id, a.answer, a.note
      FROM follow_up_answers a
      JOIN check_in_entries e ON e.id = a.entry_id
      JOIN follow_up_questions q ON q.id = a.question_id
@@ -258,9 +264,7 @@ export async function activityHistory(db: Db, activityId: number): Promise<Activ
     entries: entries.map((e) => ({
       day: e.day,
       points: e.points,
-      answers: answers
-        .filter((a) => a.entry_id === e.id)
-        .map((a) => ({ questionId: a.question_id, answer: a.answer === 1 })),
+      answers: answers.filter((a) => a.entry_id === e.id).map(toSavedAnswer),
     })),
     allQuestions,
   };

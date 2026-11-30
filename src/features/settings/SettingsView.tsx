@@ -1,6 +1,7 @@
 import Feather from "@expo/vector-icons/Feather";
 import { useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Button } from "@/components/Button";
 import { CircleButton } from "@/components/CircleButton";
 import { DateField } from "@/components/DateField";
@@ -64,7 +65,8 @@ export function SettingsView({
   const text = copy.settings;
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
+      bottomOffset={spacing.xl}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{ padding: spacing.xl, gap: spacing.xl }}
     >
@@ -200,7 +202,7 @@ export function SettingsView({
       <Text muted style={{ textAlign: "center" }}>
         {text.version(version)}
       </Text>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 

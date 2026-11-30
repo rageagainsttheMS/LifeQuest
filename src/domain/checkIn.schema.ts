@@ -4,11 +4,20 @@ import { LIMITS } from "./limits";
 
 const id = z.number().int().positive();
 
-const answerSchema = z.object({ questionId: id, answer: z.boolean() });
+/** Yes/no, a free-text note, or both. */
+const answerSchema = z
+  .object({
+    questionId: id,
+    answer: z.boolean().nullable(),
+    note: z.string().trim().min(1).max(LIMITS.answerNoteMax).optional(),
+  })
+  .refine((a) => a.answer !== null || a.note !== undefined, {
+    message: "An answer needs yes/no or a note",
+  });
 
 const entrySchema = z.object({
   activityId: id,
-  /** Yes/no answers to the activity's follow-up questions. Any can be left unanswered. */
+  /** Answers to the activity's follow-up questions. Any can be left unanswered. */
   answers: z.array(answerSchema).refine((answers) => unique(answers.map((a) => a.questionId)), {
     message: "Each question can be answered once",
   }),

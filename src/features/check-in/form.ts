@@ -2,18 +2,21 @@ import { z } from "zod";
 import type { Activity } from "@/db/repos/activities";
 import type { CheckInPayload } from "@/domain/checkIn.schema";
 import type { Day } from "@/domain/dates";
+import type { SavedAnswer } from "@/domain/history";
 import { scoreDay } from "@/domain/dayXp";
 import type { QuestAnswer } from "@/domain/quests";
 
 /**
  * What the check-in screens hold while you tick things: activities in the order ticked with their
- * yes/no answers, and an answer per quest asked. Also what the draft stores, so it has a schema.
+ * yes/no answers and notes, and an answer per quest asked. Also what the draft stores, so it has a
+ * schema. Notes are kept as typed and trimmed when saved; drafts from before notes have none.
  */
 export const checkInFormSchema = z.object({
   entries: z.array(
     z.object({
       activityId: z.number().int().positive(),
       answers: z.record(z.string(), z.boolean()),
+      notes: z.record(z.string(), z.string()).optional(),
     }),
   ),
   quests: z.record(
@@ -64,6 +67,37 @@ export function setAnswer(
   };
 }
 
+/** Sets the free-text note for a question, as typed. An empty note is dropped when saving. */
+export function setNote(
+  form: CheckInForm,
+  activityId: number,
+  questionId: number,
+  note: string,
+): CheckInForm {
+  return {
+    ...form,
+    entries: form.entries.map((e) =>
+      e.activityId === activityId ? { ...e, notes: { ...e.notes, [questionId]: note } } : e,
+    ),
+  };
+}
+
+/** An entry's answers to save: yes/no and trimmed notes, skipping questions with neither. */
+function entryAnswers(entry: CheckInForm["entries"][number]): SavedAnswer[] {
+  const notes = entry.notes ?? {};
+  const ids = [...new Set([...Object.keys(entry.answers), ...Object.keys(notes)])];
+  return ids.flatMap((questionId) => {
+    const answer = entry.answers[questionId] ?? null;
+    const note = notes[questionId]?.trim() ?? "";
+    if (answer === null && !note) return [];
+    return [
+      note
+        ? { questionId: Number(questionId), answer, note }
+        : { questionId: Number(questionId), answer },
+    ];
+  });
+}
+
 export function setQuestResult(
   form: CheckInForm,
   questId: number,
@@ -99,10 +133,7 @@ export function toPayload(
     kind,
     entries: form.entries.map((e) => ({
       activityId: e.activityId,
-      answers: Object.entries(e.answers).map(([questionId, answer]) => ({
-        questionId: Number(questionId),
-        answer,
-      })),
+      answers: entryAnswers(e),
     })),
     quests: askedQuestIds.map((questId) => {
       const choice = form.quests[questId] ?? { result: "not_today" as const };
@@ -114,12 +145,17 @@ export function toPayload(
 /** Today's saved check-in, reopened for editing. Quest answers stay as saved. */
 export function fromSaved(saved: {
   kind: CheckInPayload["kind"];
-  entries: { activityId: number; answers: { questionId: number; answer: boolean }[] }[];
+  entries: { activityId: number; answers: SavedAnswer[] }[];
 }): CheckInForm {
   return {
     entries: saved.entries.map((e) => ({
       activityId: e.activityId,
-      answers: Object.fromEntries(e.answers.map((a) => [a.questionId, a.answer])),
+      answers: Object.fromEntries(
+        e.answers.flatMap((a) => (a.answer === null ? [] : [[a.questionId, a.answer]])),
+      ),
+      notes: Object.fromEntries(
+        e.answers.flatMap((a) => (a.note === undefined ? [] : [[a.questionId, a.note]])),
+      ),
     })),
     quests: {},
   };

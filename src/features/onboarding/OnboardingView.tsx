@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Button } from "@/components/Button";
 import { ProgressRing } from "@/components/ProgressRing";
 import { Text } from "@/components/Text";
@@ -118,7 +119,8 @@ function StepLayout({
 }) {
   return (
     <>
-      <ScrollView
+      <KeyboardAwareScrollView
+        bottomOffset={spacing.xl}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: spacing.xl, gap: spacing.xl }}
       >
@@ -131,7 +133,7 @@ function StepLayout({
           </Text>
         </View>
         {children}
-      </ScrollView>
+      </KeyboardAwareScrollView>
       <View style={{ padding: spacing.xl, paddingTop: spacing.md }}>{footer}</View>
     </>
   );

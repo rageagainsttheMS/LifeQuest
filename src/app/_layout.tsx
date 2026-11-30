@@ -13,6 +13,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { DbProvider } from "@/db/DbProvider";
@@ -41,22 +42,24 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider>
-        {/* The outer theme follows the system, for the error screen if the database fails. */}
-        <ThemeProvider>
-          <ErrorBoundary>
-            <QueryClientProvider client={queryClient}>
-              <DbProvider>
-                <SettingsTheme>
-                  <BottomSheetModalProvider>
-                    <AppShell />
-                  </BottomSheetModalProvider>
-                </SettingsTheme>
-              </DbProvider>
-            </QueryClientProvider>
-          </ErrorBoundary>
-        </ThemeProvider>
-      </SafeAreaProvider>
+      <KeyboardProvider>
+        <SafeAreaProvider>
+          {/* The outer theme follows the system, for the error screen if the database fails. */}
+          <ThemeProvider>
+            <ErrorBoundary>
+              <QueryClientProvider client={queryClient}>
+                <DbProvider>
+                  <SettingsTheme>
+                    <BottomSheetModalProvider>
+                      <AppShell />
+                    </BottomSheetModalProvider>
+                  </SettingsTheme>
+                </DbProvider>
+              </QueryClientProvider>
+            </ErrorBoundary>
+          </ThemeProvider>
+        </SafeAreaProvider>
+      </KeyboardProvider>
     </GestureHandlerRootView>
   );
 }

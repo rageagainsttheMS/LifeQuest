@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { Screen } from "@/components/Screen";
 import { ActivitiesStepView } from "@/features/check-in/ActivitiesStepView";
 import { useCheckIn } from "@/features/check-in/CheckInProvider";
-import { setAnswer, tally, tick, untick } from "@/features/check-in/form";
+import { setAnswer, setNote, tally, tick, untick } from "@/features/check-in/form";
 import { haptics } from "@/features/check-in/haptics";
 import { useFinishCheckIn } from "@/features/check-in/useFinishCheckIn";
 
@@ -31,6 +31,7 @@ export default function CheckInActivities() {
           setForm((f) => untick(f, id));
         }}
         onAnswer={(id, questionId, answer) => setForm((f) => setAnswer(f, id, questionId, answer))}
+        onNote={(id, questionId, note) => setForm((f) => setNote(f, id, questionId, note))}
         onNothingNotable={() => finish("nothing_notable")}
         onNext={() => {
           clearOpenOnStart();

@@ -6,6 +6,7 @@ import {
   fromSaved,
   isTicked,
   setAnswer,
+  setNote,
   setQuestResult,
   tally,
   tick,
@@ -121,7 +122,27 @@ describe("fromSaved", () => {
       kind: "activities",
       entries: [{ activityId: 1, answers: [{ questionId: 10, answer: true }] }],
     });
-    expect(form.entries).toEqual([{ activityId: 1, answers: { 10: true } }]);
+    expect(form.entries).toEqual([{ activityId: 1, answers: { 10: true }, notes: {} }]);
+  });
+
+  it("reopens notes, with or without a yes/no", () => {
+    const form = fromSaved({
+      kind: "activities",
+      entries: [
+        {
+          activityId: 1,
+          answers: [
+            { questionId: 10, answer: true, note: "Along the river" },
+            { questionId: 11, answer: null, note: "Felt slow" },
+          ],
+        },
+      ],
+    });
+    expect(form.entries[0]).toEqual({
+      activityId: 1,
+      answers: { 10: true },
+      notes: { 10: "Along the river", 11: "Felt slow" },
+    });
   });
 
   it("reopens 'Nothing notable' as an empty list", () => {
@@ -142,5 +163,37 @@ describe("filterActivities", () => {
   it("matches any part of the name, ignoring case", () => {
     expect(filterActivities([run, meditate, doom], "RUN").map((a) => a.id)).toEqual([1]);
     expect(filterActivities([run, meditate, doom], "  ")).toHaveLength(3);
+  });
+});
+
+describe("notes", () => {
+  it("saves a trimmed note, alone or with a yes/no, and drops empty ones", () => {
+    let form = tick(emptyCheckIn(), 1);
+    form = setAnswer(form, 1, 10, true);
+    form = setNote(form, 1, 10, "  Along the river ");
+    form = setNote(form, 1, 11, "Felt slow");
+    form = setNote(form, 1, 12, "   ");
+    expect(toPayload(form, "2026-11-29", []).entries[0].answers).toEqual([
+      { questionId: 10, answer: true, note: "Along the river" },
+      { questionId: 11, answer: null, note: "Felt slow" },
+    ]);
+  });
+
+  it("keeps a yes/no when its note is cleared", () => {
+    let form = setAnswer(tick(emptyCheckIn(), 1), 1, 10, false);
+    form = setNote(setNote(form, 1, 10, "x"), 1, 10, "");
+    expect(toPayload(form, "2026-11-29", []).entries[0].answers).toEqual([
+      { questionId: 10, answer: false },
+    ]);
+  });
+
+  it("loads a draft saved before notes existed", () => {
+    const old = { entries: [{ activityId: 1, answers: { 10: true } }], quests: {} };
+    expect(checkInFormSchema.safeParse(old).success).toBe(true);
+  });
+
+  it("round-trips notes through the draft schema", () => {
+    const form = setNote(tick(emptyCheckIn(), 1), 1, 10, "Hills");
+    expect(checkInFormSchema.parse(JSON.parse(JSON.stringify(form)))).toEqual(form);
   });
 });

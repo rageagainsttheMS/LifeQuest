@@ -158,3 +158,23 @@ with the developer seed button. Affects M9.
 
 **Distribution.** Side-load the `preview` APK for the MVP. It's for one person, and Play's closed-test
 rule (12 testers for 14 days) doesn't fit. Revisit if you want to share the app. Affects M9.
+
+## After M9 — first feedback from the phone
+
+**Keyboard (30 Nov 2026).** Android draws edge to edge, so the screen no longer shrinks for the
+keyboard and fields near the bottom were hidden while typing. Added `react-native-keyboard-controller`
+(the library Expo recommends, bundled with SDK 58): scrolling screens with text fields use its
+`KeyboardAwareScrollView`, which keeps the field and its cursor above the keyboard, and the sheets
+and check-in popup move up by the keyboard's height. It's a native module, so it needs a new build.
+Affects M3, M4, M5, M6 and M8.
+
+**Suggestions as a carousel (30 Nov 2026).** "Still time today" on Home is now a row of cards you
+swipe through, with the next card peeking in, and shows up to 12 ideas instead of 3. Same order as
+before: longest since last done first. Affects M7.
+
+**Notes on follow-up questions (30 Nov 2026).** Every follow-up question takes an optional
+free-text note (up to 300 characters) as well as, or instead of, Yes/No, so there's no question type
+to choose. Migration `0003_answer_notes` rebuilds `follow_up_answers` with `answer` nullable and a
+`note` column; each row needs one or the other. The activity's history shows notes under each day.
+The yes-rate counts only Yes/No answers, so a note alone doesn't count for or against it. Older
+backups and drafts load unchanged. Affects M3 and M5.

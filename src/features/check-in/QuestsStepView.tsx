@@ -1,4 +1,5 @@
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { Text } from "@/components/Text";
@@ -46,7 +47,8 @@ export function QuestsStepView({
   return (
     <View style={{ flex: 1 }}>
       <CheckInHeader step={2} steps={2} xp={xp} leftLabel={copy.common.back} onLeft={onBack} />
-      <ScrollView
+      <KeyboardAwareScrollView
+        bottomOffset={spacing.xl}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: spacing.xl, gap: spacing.xl }}
       >
@@ -67,7 +69,7 @@ export function QuestsStepView({
             onChoose={(choice) => onChoose(quest.id, choice)}
           />
         ))}
-      </ScrollView>
+      </KeyboardAwareScrollView>
       <View style={{ padding: spacing.xl, paddingTop: spacing.md }}>
         <Button
           label={copy.checkIn.seeYourDay}

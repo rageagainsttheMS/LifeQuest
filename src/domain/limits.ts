@@ -10,6 +10,8 @@ export const LIMITS = {
   messageMax: 200,
   questionMax: 100,
   questionsMax: 10,
+  /** A free-text answer to a follow-up question (`0003_answer_notes`). */
+  answerNoteMax: 300,
   pointsMax: 500,
   pointsStep: 5,
   categoryNameMax: 30,
@@ -35,5 +37,5 @@ export const LIMITS = {
   reminderLookaheadDays: 14 + 60,
   /** Home: quests under "Waiting for you", and activity suggestions. */
   homeQuests: 2,
-  homeSuggestions: 3,
+  homeSuggestions: 12,
 } as const;

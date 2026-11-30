@@ -4,12 +4,14 @@ import { toDay } from "@/domain/dates";
 import type { Day } from "@/domain/dates";
 import { scoreDay } from "@/domain/dayXp";
 import { applyXp, reapplyXp } from "@/domain/levels";
+import { toSavedAnswer } from "@/domain/history";
+import type { SavedAnswer } from "@/domain/history";
 import type { Db } from "../types";
 import { getQuest, recordQuestAnswer } from "./quests";
 
 export type SavedCheckIn = {
   kind: CheckInPayload["kind"];
-  entries: { activityId: number; answers: { questionId: number; answer: boolean }[] }[];
+  entries: { activityId: number; answers: SavedAnswer[] }[];
 };
 
 export type QuestResultSummary = {
@@ -58,8 +60,8 @@ export async function getCheckIn(db: Db, day: Day): Promise<SavedCheckIn | null>
     "SELECT id, activity_id FROM check_in_entries WHERE day = ? ORDER BY position",
     [day],
   );
-  const answers = await db.all<{ entry_id: number; question_id: number; answer: number }>(
-    `SELECT a.entry_id, a.question_id, a.answer FROM follow_up_answers a
+  const answers = await db.all<AnswerRow>(
+    `SELECT a.entry_id, a.question_id, a.answer, a.note FROM follow_up_answers a
      JOIN check_in_entries e ON e.id = a.entry_id
      JOIN follow_up_questions q ON q.id = a.question_id
      WHERE e.day = ? ORDER BY q.sort_order, q.id`,
@@ -69,12 +71,17 @@ export async function getCheckIn(db: Db, day: Day): Promise<SavedCheckIn | null>
     kind: checkIn.kind,
     entries: entries.map((e) => ({
       activityId: e.activity_id,
-      answers: answers
-        .filter((a) => a.entry_id === e.id)
-        .map((a) => ({ questionId: a.question_id, answer: a.answer === 1 })),
+      answers: answers.filter((a) => a.entry_id === e.id).map(toSavedAnswer),
     })),
   };
 }
+
+type AnswerRow = {
+  entry_id: number;
+  question_id: number;
+  answer: number | null;
+  note: string | null;
+};
 
 /**
  * Saves a day's check-in in one transaction: its activities (with the points each was worth that
@@ -154,8 +161,13 @@ export async function saveCheckIn(
       );
       for (const a of entry.answers) {
         await tx.run(
-          "INSERT INTO follow_up_answers (entry_id, question_id, answer) VALUES (?, ?, ?)",
-          [lastInsertRowId, a.questionId, a.answer ? 1 : 0],
+          "INSERT INTO follow_up_answers (entry_id, question_id, answer, note) VALUES (?, ?, ?, ?)",
+          [
+            lastInsertRowId,
+            a.questionId,
+            a.answer === null ? null : a.answer ? 1 : 0,
+            a.note ?? null,
+          ],
         );
       }
     }

@@ -1,5 +1,5 @@
 import Feather from "@expo/vector-icons/Feather";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { Chip } from "@/components/Chip";
@@ -14,6 +14,7 @@ import type { Holiday } from "@/domain/holidays";
 import { resumeDay } from "@/domain/holidays";
 import { levelFor, titleFor } from "@/domain/levels";
 import { completeReward } from "@/domain/quests";
+import { iconOrDefault } from "@/features/activities/icons";
 import { formatDay } from "@/features/activities/formatDay";
 import { questDetail } from "@/features/quests/format";
 import { copy } from "@/lib/copy/en";
@@ -161,37 +162,7 @@ export function HomeView({
           <Text variant="heading" accessibilityRole="header">
             {text.suggestions.title}
           </Text>
-          {suggestions.map(({ activity, daysAgo }) => {
-            const when = text.suggestions.daysAgo(daysAgo);
-            const xp = copy.common.points(activity.points);
-            return (
-              <Pressable
-                key={activity.id}
-                accessibilityRole="button"
-                accessibilityLabel={text.suggestions.a11y(activity.name, when, xp)}
-                onPress={() => onCheckInWith(activity.id)}
-                style={({ pressed }) => ({
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: spacing.md,
-                  padding: spacing.xl,
-                  borderRadius: radius.lg,
-                  backgroundColor: colors.surface,
-                  opacity: pressed ? 0.7 : 1,
-                })}
-              >
-                <View style={{ flex: 1, gap: spacing.xs }}>
-                  <Text variant="bodyStrong" style={{ fontSize: 18 }} numberOfLines={2}>
-                    {activity.name}
-                  </Text>
-                  <Text muted>{when}</Text>
-                </View>
-                <Text variant="heading" color={colors.onPrimaryTint}>
-                  {text.suggestions.xp(xp)}
-                </Text>
-              </Pressable>
-            );
-          })}
+          <SuggestionCarousel suggestions={suggestions} onPick={onCheckInWith} />
         </View>
       ) : null}
 
@@ -255,6 +226,92 @@ export function HomeView({
           ))}
         </View>
       ) : null}
+    </ScrollView>
+  );
+}
+
+/**
+ * "Still time today" as a row of cards you swipe through. Each card is a bit narrower than the
+ * screen so the next one peeks in, which shows there's more. It bleeds to the screen edges.
+ */
+function SuggestionCarousel({
+  suggestions,
+  onPick,
+}: {
+  suggestions: HomeSuggestion[];
+  onPick: (activityId: number) => void;
+}) {
+  const { colors } = useTheme();
+  const { width } = useWindowDimensions();
+  const text = copy.home.suggestions;
+  const single = suggestions.length === 1;
+  const cardWidth = single ? width - spacing.xl * 2 : Math.min(320, width * 0.68);
+
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      snapToInterval={cardWidth + spacing.md}
+      decelerationRate="fast"
+      style={{ marginHorizontal: -spacing.xl }}
+      contentContainerStyle={{ paddingHorizontal: spacing.xl, gap: spacing.md }}
+    >
+      {suggestions.map(({ activity, daysAgo }) => {
+        const when = text.daysAgo(daysAgo);
+        const xp = copy.common.points(activity.points);
+        return (
+          <Pressable
+            key={activity.id}
+            accessibilityRole="button"
+            accessibilityLabel={text.a11y(activity.name, when, xp)}
+            onPress={() => onPick(activity.id)}
+            style={({ pressed }) => ({
+              width: cardWidth,
+              minHeight: 168,
+              justifyContent: "space-between",
+              gap: spacing.lg,
+              padding: spacing.xl,
+              borderRadius: radius.lg,
+              backgroundColor: colors.surface,
+              opacity: pressed ? 0.7 : 1,
+            })}
+          >
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
+              <View
+                style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: 24,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: colors.primaryTint,
+                }}
+              >
+                <Feather
+                  name={iconOrDefault(activity.icon)}
+                  size={22}
+                  color={colors.onPrimaryTint}
+                />
+              </View>
+              <Text variant="heading" color={colors.onPrimaryTint}>
+                {text.xp(xp)}
+              </Text>
+            </View>
+            <View style={{ gap: spacing.xs }}>
+              <Text variant="bodyStrong" style={{ fontSize: 18 }} numberOfLines={2}>
+                {activity.name}
+              </Text>
+              <Text muted>{when}</Text>
+            </View>
+          </Pressable>
+        );
+      })}
     </ScrollView>
   );
 }

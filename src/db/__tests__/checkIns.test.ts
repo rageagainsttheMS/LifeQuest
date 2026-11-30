@@ -1,7 +1,7 @@
 /** @jest-environment node */
 import type { ActivityInput } from "@/domain/activities";
 import type { CheckInPayload } from "@/domain/checkIn.schema";
-import { archiveActivity, getActivity, saveActivity } from "../repos/activities";
+import { activityHistory, archiveActivity, getActivity, saveActivity } from "../repos/activities";
 import {
   checkInDays,
   getCheckIn,
@@ -350,5 +350,35 @@ describe("lastLoggedDays and xpOnDay", () => {
     expect(await xpOnDay(db, TODAY)).toBe(45 + 40);
     expect(await xpOnDay(db, "2026-11-27")).toBe(30);
     expect(await xpOnDay(db, "2026-11-01")).toBe(0);
+  });
+});
+
+describe("follow-up notes", () => {
+  it("saves and reads back notes, with and without a yes/no", async () => {
+    const { db, run, fiveK, stretch } = await setUp();
+    await saveCheckIn(
+      db,
+      day({
+        entries: [
+          {
+            activityId: run,
+            answers: [
+              { questionId: fiveK, answer: true, note: "Along the river" },
+              { questionId: stretch, answer: null, note: "Only a bit" },
+            ],
+          },
+        ],
+      }),
+      NOW,
+    );
+    expect((await getCheckIn(db, TODAY))!.entries[0].answers).toEqual([
+      { questionId: fiveK, answer: true, note: "Along the river" },
+      { questionId: stretch, answer: null, note: "Only a bit" },
+    ]);
+    const history = await activityHistory(db, run);
+    expect(history.entries[0].answers).toEqual([
+      { questionId: fiveK, answer: true, note: "Along the river" },
+      { questionId: stretch, answer: null, note: "Only a bit" },
+    ]);
   });
 });

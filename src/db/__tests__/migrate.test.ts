@@ -137,3 +137,59 @@ describe("transactions", () => {
     expect((await read).map((r) => r.name)).toEqual(["Body", "Mind"]);
   });
 });
+
+describe("0003 answer notes", () => {
+  it("keeps the yes/no answers already saved", async () => {
+    const db = await emptyTestDb();
+    await migrate(db, MIGRATIONS.slice(0, 2));
+    await db.run("INSERT INTO activities (id, name, points, created_at) VALUES (1, 'Run', 30, ?)", [
+      NOW,
+    ]);
+    await db.run(
+      "INSERT INTO follow_up_questions (id, activity_id, text, sort_order) VALUES (10, 1, '5 km+?', 0)",
+    );
+    await db.run(
+      `INSERT INTO check_ins (day, kind, net_points, xp_raw, xp_applied, created_at, updated_at)
+       VALUES ('2026-11-29', 'activities', 30, 30, 30, ?, ?)`,
+      [NOW, NOW],
+    );
+    await db.run(
+      "INSERT INTO check_in_entries (id, day, activity_id, points, position) VALUES (5, '2026-11-29', 1, 30, 0)",
+    );
+    await db.run("INSERT INTO follow_up_answers (entry_id, question_id, answer) VALUES (5, 10, 1)");
+
+    await migrate(db);
+    expect(await db.all("SELECT * FROM follow_up_answers")).toEqual([
+      { entry_id: 5, question_id: 10, answer: 1, note: null },
+    ]);
+    // Still removed with its entry.
+    await db.run("DELETE FROM check_in_entries WHERE id = 5");
+    expect(await db.all("SELECT * FROM follow_up_answers")).toEqual([]);
+  });
+
+  it("needs yes/no or a note, and refuses a blank note", async () => {
+    const db = await testDb();
+    await db.run("INSERT INTO activities (id, name, points, created_at) VALUES (1, 'Run', 30, ?)", [
+      NOW,
+    ]);
+    await db.run(
+      "INSERT INTO follow_up_questions (id, activity_id, text, sort_order) VALUES (10, 1, '5 km+?', 0)",
+    );
+    await db.run(
+      `INSERT INTO check_ins (day, kind, net_points, xp_raw, xp_applied, created_at, updated_at)
+       VALUES ('2026-11-29', 'activities', 30, 30, 30, ?, ?)`,
+      [NOW, NOW],
+    );
+    await db.run(
+      "INSERT INTO check_in_entries (id, day, activity_id, points, position) VALUES (5, '2026-11-29', 1, 30, 0)",
+    );
+    const insert = (answer: number | null, note: string | null) =>
+      db.run(
+        "INSERT INTO follow_up_answers (entry_id, question_id, answer, note) VALUES (5, 10, ?, ?)",
+        [answer, note],
+      );
+    await expect(insert(null, null)).rejects.toThrow(/CHECK/);
+    await expect(insert(null, "  ")).rejects.toThrow(/CHECK/);
+    await insert(null, "Hills");
+  });
+});

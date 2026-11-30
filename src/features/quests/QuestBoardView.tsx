@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, TextInput, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Button } from "@/components/Button";
 import { ProgressRing } from "@/components/ProgressRing";
 import { Text } from "@/components/Text";
@@ -53,7 +54,8 @@ export function QuestBoardView({
   };
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
+      bottomOffset={spacing.xl}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{ padding: spacing.xl, paddingBottom: TAB_BAR_SPACE, gap: spacing.xl }}
     >
@@ -164,7 +166,7 @@ export function QuestBoardView({
           ) : null}
         </View>
       ) : null}
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 

@@ -67,3 +67,16 @@ describe("yesRates", () => {
     expect(yesRates(entries, questions, 14).rates[1]).toMatchObject({ yes: 0, answered: 0 });
   });
 });
+
+describe("yesRates with notes", () => {
+  it("doesn't count a note-only answer as yes or no", () => {
+    const entries: HistoryEntry[] = [
+      { day: "2026-11-29", points: 30, answers: [{ questionId: 10, answer: null, note: "Hills" }] },
+      { day: "2026-11-28", points: 30, answers: [{ questionId: 10, answer: true, note: "Flat" }] },
+    ];
+    expect(yesRates(entries, [{ id: 10, text: "5 km+?" }], 14).rates[0]).toMatchObject({
+      yes: 1,
+      answered: 1,
+    });
+  });
+});

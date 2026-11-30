@@ -1,9 +1,11 @@
 import Feather from "@expo/vector-icons/Feather";
-import { Modal, Pressable, ScrollView, View } from "react-native";
+import { Modal, Pressable, ScrollView, TextInput, View } from "react-native";
+import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { Button } from "@/components/Button";
 import { Text } from "@/components/Text";
 import type { Activity } from "@/db/repos/activities";
 import { iconOrDefault } from "@/features/activities/icons";
+import { LIMITS } from "@/domain/limits";
 import { copy } from "@/lib/copy/en";
 import { fonts, radius, spacing } from "@/lib/theme/tokens";
 import { useTheme } from "@/lib/theme/ThemeProvider";
@@ -11,16 +13,27 @@ import { useTheme } from "@/lib/theme/ThemeProvider";
 type Props = {
   activity: Activity | null;
   answers: Record<string, boolean>;
+  notes: Record<string, string>;
   onAnswer: (questionId: number, answer: boolean | null) => void;
+  onNote: (questionId: number, note: string) => void;
   onSave: () => void;
   onUntick: () => void;
 };
 
 /**
- * The popup when you tick an activity (check-in design): its XP, your message, and its yes/no
- * follow-up questions. Draining activities show their warning in amber, as in the flow diagram.
+ * The popup when you tick an activity (check-in design): its XP, your message, and its follow-up
+ * questions, each with yes/no and an optional note. Draining activities show their warning in
+ * amber, as in the flow diagram. It moves up out of the keyboard's way while you type a note.
  */
-export function ActivityPopup({ activity, answers, onAnswer, onSave, onUntick }: Props) {
+export function ActivityPopup({
+  activity,
+  answers,
+  notes,
+  onAnswer,
+  onNote,
+  onSave,
+  onUntick,
+}: Props) {
   const { colors } = useTheme();
   const text = copy.checkIn.popup;
   if (!activity) return null;
@@ -28,7 +41,10 @@ export function ActivityPopup({ activity, answers, onAnswer, onSave, onUntick }:
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onSave} statusBarTranslucent>
-      <View style={{ flex: 1, justifyContent: "center", padding: spacing.lg }}>
+      <KeyboardAvoidingView
+        behavior="padding"
+        style={{ flex: 1, justifyContent: "center", padding: spacing.lg }}
+      >
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={text.save}
@@ -43,6 +59,7 @@ export function ActivityPopup({ activity, answers, onAnswer, onSave, onUntick }:
           }}
         >
           <ScrollView
+            keyboardShouldPersistTaps="handled"
             contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg, alignItems: "stretch" }}
           >
             <View style={{ alignItems: "center", gap: spacing.md }}>
@@ -114,30 +131,49 @@ export function ActivityPopup({ activity, answers, onAnswer, onSave, onUntick }:
                   {text.quickOnes}
                 </Text>
                 {activity.questions.map((q) => (
-                  <View
-                    key={q.id}
-                    style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}
-                  >
-                    <Text variant="bodyStrong" style={{ flex: 1, fontSize: 18 }}>
-                      {q.text}
-                    </Text>
-                    <View
-                      accessibilityRole="radiogroup"
-                      style={{ flexDirection: "row", gap: spacing.sm }}
-                    >
-                      <YesNo
-                        label={text.yes}
-                        question={q.text}
-                        selected={answers[q.id] === true}
-                        onPress={() => onAnswer(q.id, answers[q.id] === true ? null : true)}
-                      />
-                      <YesNo
-                        label={text.no}
-                        question={q.text}
-                        selected={answers[q.id] === false}
-                        onPress={() => onAnswer(q.id, answers[q.id] === false ? null : false)}
-                      />
+                  <View key={q.id} style={{ gap: spacing.sm }}>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+                      <Text variant="bodyStrong" style={{ flex: 1, fontSize: 18 }}>
+                        {q.text}
+                      </Text>
+                      <View
+                        accessibilityRole="radiogroup"
+                        style={{ flexDirection: "row", gap: spacing.sm }}
+                      >
+                        <YesNo
+                          label={text.yes}
+                          question={q.text}
+                          selected={answers[q.id] === true}
+                          onPress={() => onAnswer(q.id, answers[q.id] === true ? null : true)}
+                        />
+                        <YesNo
+                          label={text.no}
+                          question={q.text}
+                          selected={answers[q.id] === false}
+                          onPress={() => onAnswer(q.id, answers[q.id] === false ? null : false)}
+                        />
+                      </View>
                     </View>
+                    <TextInput
+                      value={notes[q.id] ?? ""}
+                      onChangeText={(note) => onNote(q.id, note)}
+                      placeholder={text.notePlaceholder}
+                      placeholderTextColor={colors.textMuted}
+                      accessibilityLabel={text.noteLabel(q.text)}
+                      maxLength={LIMITS.answerNoteMax}
+                      multiline
+                      style={{
+                        minHeight: 48,
+                        paddingHorizontal: spacing.lg,
+                        paddingVertical: spacing.sm,
+                        borderRadius: radius.md,
+                        backgroundColor: colors.field,
+                        color: colors.text,
+                        fontFamily: fonts.regular,
+                        fontSize: 17,
+                        textAlignVertical: "center",
+                      }}
+                    />
                   </View>
                 ))}
               </View>
@@ -155,7 +191,7 @@ export function ActivityPopup({ activity, answers, onAnswer, onSave, onUntick }:
             </Pressable>
           </ScrollView>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

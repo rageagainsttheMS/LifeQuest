@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, View } from "react-native";
+import { Modal, Pressable, ScrollView, View } from "react-native";
+import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { copy } from "@/lib/copy/en";
 import { radius, spacing } from "@/lib/theme/tokens";
@@ -17,7 +18,7 @@ type Props = {
 
 /**
  * A sheet from the bottom with a grab bar, a title and a Cancel button, as in the Edit activity
- * design. Built on `Modal` (as Cupping's sheets are), which handles the keyboard on Android.
+ * design. Built on `Modal` (as Cupping's sheets are). The keyboard pushes the sheet up.
  */
 export function Sheet({ visible, title, onClose, closeLabel, children }: Props) {
   const { colors } = useTheme();
@@ -30,7 +31,7 @@ export function Sheet({ visible, title, onClose, closeLabel, children }: Props) 
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      {/* A modal is its own window, which Android does not resize for the keyboard, so pad. */}
+      {/* Android draws edge to edge and doesn't resize for the keyboard, so pad by its height. */}
       <KeyboardAvoidingView style={{ flex: 1, justifyContent: "flex-end" }} behavior="padding">
         <Pressable
           accessibilityRole="button"

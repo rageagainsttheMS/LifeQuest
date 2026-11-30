@@ -222,6 +222,27 @@ describe("ActivityHistoryView", () => {
     expect(screen.getAllByText("Did you run 5 km or more?: Yes")).toHaveLength(2);
   });
 
+  it("shows notes under the day, and leaves a note-only answer out of the chips", async () => {
+    const withNotes: ActivityHistory = {
+      ...history,
+      entries: [
+        {
+          day: "2026-11-29",
+          points: 30,
+          answers: [
+            { questionId: 10, answer: true, note: "Along the river" },
+            { questionId: 11, answer: null, note: "Only calves" },
+          ],
+        },
+      ],
+    };
+    await inTheme(<ActivityHistoryView {...viewProps} activity={run} history={withNotes} />);
+    expect(screen.getByText("Along the river")).toBeTruthy();
+    expect(screen.getByText("Only calves")).toBeTruthy();
+    expect(screen.getByText("Did you run 5 km or more?: Yes")).toBeTruthy();
+    expect(screen.queryByText(/Did you stretch afterwards\?: (Yes|No)/)).toBeNull();
+  });
+
   it("says so when it hasn't been logged yet", async () => {
     await inTheme(
       <ActivityHistoryView

@@ -151,18 +151,42 @@ export function ActivityHistoryView({
                     {copy.common.points(entry.points)}
                   </Text>
                 </View>
-                {entry.answers.length > 0 ? (
+                {entry.answers.some((a) => a.answer !== null) ? (
                   <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
-                    {entry.answers.map((a) => (
-                      <Chip
-                        key={a.questionId}
-                        size="sm"
-                        tone={a.answer ? "positive" : "muted"}
-                        label={text.answer(questionText.get(a.questionId) ?? "", a.answer)}
-                      />
-                    ))}
+                    {entry.answers.flatMap((a) =>
+                      a.answer === null
+                        ? []
+                        : [
+                            <Chip
+                              key={a.questionId}
+                              size="sm"
+                              tone={a.answer ? "positive" : "muted"}
+                              label={text.answer(questionText.get(a.questionId) ?? "", a.answer)}
+                            />,
+                          ],
+                    )}
                   </View>
                 ) : null}
+                {entry.answers.flatMap((a) =>
+                  a.note === undefined
+                    ? []
+                    : [
+                        <View
+                          key={`note${a.questionId}`}
+                          accessible
+                          accessibilityLabel={text.note(
+                            questionText.get(a.questionId) ?? "",
+                            a.note,
+                          )}
+                          style={{ gap: 2 }}
+                        >
+                          <Text variant="caption" muted>
+                            {questionText.get(a.questionId) ?? ""}
+                          </Text>
+                          <Text style={{ fontSize: 17 }}>{a.note}</Text>
+                        </View>,
+                      ],
+                )}
               </View>
             ))}
           </View>

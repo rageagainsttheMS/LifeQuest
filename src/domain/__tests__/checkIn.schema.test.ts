@@ -145,3 +145,24 @@ describe("unknownAnswers", () => {
     ]);
   });
 });
+
+describe("answers with notes", () => {
+  const withAnswer = (answer: object) =>
+    checkInSchema.safeParse({
+      ...base,
+      kind: "activities",
+      entries: [{ activityId: 1, answers: [{ questionId: 10, ...answer }] }],
+    }).success;
+
+  it("takes yes/no, a note, or both", () => {
+    expect(withAnswer({ answer: true })).toBe(true);
+    expect(withAnswer({ answer: null, note: "Along the river" })).toBe(true);
+    expect(withAnswer({ answer: false, note: "Too windy" })).toBe(true);
+  });
+
+  it("refuses an answer with neither, a blank note or one too long", () => {
+    expect(withAnswer({ answer: null })).toBe(false);
+    expect(withAnswer({ answer: null, note: "   " })).toBe(false);
+    expect(withAnswer({ answer: true, note: "x".repeat(301) })).toBe(false);
+  });
+});

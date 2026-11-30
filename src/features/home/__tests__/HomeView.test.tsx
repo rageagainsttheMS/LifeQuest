@@ -108,6 +108,15 @@ describe("HomeView", () => {
     expect(onCheckInWith).toHaveBeenCalledWith(1);
   });
 
+  it("shows more than three suggestions to swipe through", async () => {
+    const many = [1, 2, 3, 4, 5].map((id) => ({
+      activity: { ...run, id, name: `Idea ${id}` },
+      daysAgo: id,
+    }));
+    await inTheme(<HomeView {...props} suggestions={many} />);
+    for (const s of many) expect(screen.getByText(s.activity.name)).toBeTruthy();
+  });
+
   it("shows the waiting quests with a red dot for the big one, as in the design", async () => {
     const onSeeAllQuests = jest.fn();
     await inTheme(
