@@ -1,16 +1,46 @@
-import { router } from "expo-router";
-import { CircleButton } from "@/components/CircleButton";
-import { Placeholder } from "@/components/Placeholder";
-import { copy } from "@/lib/copy/en";
+import { router, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
+import { Screen } from "@/components/Screen";
+import { toDay } from "@/domain/dates";
+import { ActivityHistoryView } from "@/features/activities/ActivityHistoryView";
+import { ConnectedActivityEditor } from "@/features/activities/ConnectedActivityEditor";
+import {
+  useActivity,
+  useActivityHistory,
+  useCategories,
+} from "@/features/activities/useActivities";
 
 export default function ActivityHistoryScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const activityId = Number(id);
+  const activity = useActivity(activityId);
+  const history = useActivityHistory(activityId);
+  const categories = useCategories();
+  const [editing, setEditing] = useState(false);
+
+  const categoryName =
+    categories.data?.find((c) => c.id === activity.data?.categoryId)?.name ?? null;
+
   return (
-    <Placeholder title={copy.screens.activity} milestone="M3">
-      <CircleButton
-        icon="chevron-left"
-        accessibilityLabel={copy.common.back}
-        onPress={router.back}
+    <Screen>
+      <ActivityHistoryView
+        activity={activity.data}
+        categoryName={categoryName}
+        history={history.data}
+        today={toDay(new Date())}
+        failed={activity.isError || history.isError}
+        onRetry={() => {
+          void activity.refetch();
+          void history.refetch();
+        }}
+        onBack={() => router.back()}
+        onEdit={() => setEditing(true)}
       />
-    </Placeholder>
+      <ConnectedActivityEditor
+        visible={editing}
+        activity={activity.data ?? null}
+        onClose={() => setEditing(false)}
+      />
+    </Screen>
   );
 }

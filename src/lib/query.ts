@@ -13,5 +13,12 @@ export const queryClient = new QueryClient({
 
 /** Query keys, one per kind of data, so writes know what to invalidate. */
 export const QUERY_KEYS = {
-  settings: ["settings"],
-} as const;
+  settings: ["settings"] as const,
+  activities: ["activities"] as const,
+  categories: ["categories"] as const,
+  /** Prefix of every single-activity key, for invalidating them all. */
+  activityRoot: ["activity"] as const,
+  activity: (id: number) => ["activity", id] as const,
+  activityHistoryRoot: ["activity-history"] as const,
+  activityHistory: (id: number) => ["activity-history", id] as const,
+};

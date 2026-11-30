@@ -5,6 +5,12 @@
  * Text that depends on a value is a function, so the wording stays here and stays typed. Text you
  * write yourself (activity names, messages, questions, quest names) is data, not copy.
  */
+
+/** "+30" or "−20", with a real minus sign. */
+function points(n: number): string {
+  return n < 0 ? `−${Math.abs(n)}` : `+${n}`;
+}
+
 export const copy = {
   common: {
     appName: "Life Quest",
@@ -13,6 +19,104 @@ export const copy = {
     cancel: "Cancel",
     save: "Save",
     retry: "Try again",
+    loading: "Loading",
+    loadFailed: "Couldn't load this. Try again.",
+    points,
+  },
+
+  dates: {
+    weekdaysShort: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    monthsShort: [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ],
+  },
+
+  activities: {
+    add: "Add an activity",
+    noCategory: "Other",
+    archived: (n: number) => `Archived · ${n}`,
+    showArchived: "Show",
+    hideArchived: "Hide",
+    emptyTitle: "No activities yet",
+    emptyBody:
+      "Add the things you want to do more of, and the habits you want to break. Each one earns or costs XP when you log it.",
+    manageCategories: "Edit categories",
+
+    editor: {
+      newTitle: "New activity",
+      editTitle: "Edit activity",
+      name: "Name",
+      namePlaceholder: "Went for a run",
+      icon: "Icon",
+      nourishing: "Nourishing",
+      draining: "Draining",
+      pointsLabel: "Points",
+      decrease: "Fewer points",
+      increase: "More points",
+      successMessage: "Success message when you log it",
+      warningMessage: "Warning message when you log it",
+      successPlaceholder: "Your future self just high-fived you.",
+      warningPlaceholder: "Sleep is your superpower. Phone in the other room tonight?",
+      category: "Category",
+      noCategory: "None",
+      newCategory: "+ New",
+      newCategoryPlaceholder: "Body",
+      addCategory: "Add",
+      questions: "Follow-up questions · yes / no",
+      questionsHelp: "Asked right after you log this. Answers are saved to its history.",
+      questionPlaceholder: "Did you run 5 km or more?",
+      addQuestion: "+ Add a yes/no question",
+      removeQuestion: "Remove question",
+      moveQuestion: "Drag to reorder",
+      moveUp: "Move up",
+      moveDown: "Move down",
+      archive: "Archive activity",
+      archiveBody:
+        "It disappears from your check-in and this list. Its history stays, and you can bring it back.",
+      restore: "Bring back",
+      errors: {
+        name: "Give it a name.",
+        question: "Write the question, or remove it.",
+        saveFailed: "Couldn't save this activity. Try again.",
+      },
+    },
+
+    categories: {
+      title: "Categories",
+      help: "Drag to reorder. Removing a category keeps its activities, with no category.",
+      empty: "No categories yet. Add one when you edit an activity.",
+      remove: "Remove",
+      removeTitle: (name: string) => `Remove ${name}?`,
+      removeBody: "Its activities stay, with no category.",
+      rename: "Rename",
+      done: "Done",
+    },
+
+    history: {
+      subtitle: (category: string | null, xp: number) =>
+        `${category ? `${category} · ` : ""}${points(xp)} XP each time`,
+      edit: "Edit",
+      thisMonth: "this month",
+      timesThisMonth: (n: number) => `${n}×`,
+      xpEarned: "XP earned",
+      answersTitle: (n: number) => `Follow-up answers · last ${n} ${n === 1 ? "time" : "times"}`,
+      yesOf: (yes: number, of: number) => `${yes} of ${of} yes`,
+      title: "History",
+      answer: (question: string, yes: boolean) => `${question}: ${yes ? "Yes" : "No"}`,
+      empty: "Not logged yet. Each day you tick it at check-in shows up here.",
+      archivedNote: "Archived. It isn't in your check-in.",
+    },
   },
 
   tabs: {
@@ -47,5 +151,8 @@ export const copy = {
   a11y: {
     openStats: "Looking back",
     openSettings: "Settings",
+    addActivity: "Add an activity",
+    activityRow: (name: string, xp: number) => `${name}, ${points(xp)} XP`,
+    icon: (name: string) => `Icon ${name}`,
   },
 } as const;

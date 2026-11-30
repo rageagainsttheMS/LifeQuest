@@ -500,6 +500,37 @@ yes/no question" row; **Save**. Also icon, category and Archive (no design yet, 
 **Done when:** you can create, edit, reorder and archive activities with follow-up questions on the
 phone, and the history screen shows seed check-ins correctly.
 
+> **Status (30 Nov 2026): built in code, not yet seen on a phone.** 197 Jest tests (rules,
+> repository, helpers and screen tests from props), lint with no warnings, typecheck, Prettier,
+> `expo-doctor` 20/20 and an Android bundle all pass.
+>
+> **Where things are.** Rules: `domain/activities.ts` (input schema, Nourishing/Draining sign, the
+> stepper's steps of 5, `moveItem`) and `domain/history.ts` (month count, XP earned, yes-rates).
+> Database: `db/repos/activities.ts` (categories, activities with their message and questions saved
+> in one transaction, archive, order, history). Screens: `ActivitiesView`, `ActivityEditor`,
+> `CategoriesSheet` and `ActivityHistoryView` draw from props. `ConnectedActivityEditor` wires the
+> editor to the database, so the list and the history screen both open it. Shared components:
+> `Sheet`, `TextField`, `SegmentedToggle`, `Stepper` and `DragList`.
+>
+> **How it behaves.** Tapping an activity opens its history; Edit there opens the sheet; + adds one.
+> A removed question that has answers is archived, so old history still shows its answers; one with
+> no answers is deleted. Removing a category keeps its activities, with no category. Archived
+> activities sit in a collapsed "Archived" section and open the same way, with "Bring back" in the
+> editor. The history chips use the full question text ("Did you run 5 km or more?: Yes").
+>
+> **Differences from the plan.** Sheets use React Native's `Modal`, as Cupping's do, not
+> `@gorhom/bottom-sheet`. The modal handles the keyboard on Android, and closing it resets the
+> form. `@gorhom/bottom-sheet` is now unused. Dragging uses React Native's PanResponder (no new
+> library), with move up and move down actions for screen readers. There is no reordering of
+> activities themselves in the list (the plan only lists it for the repository), and the order
+> follows when they were added. Each new activity starts as Nourishing +10 with a star icon.
+> `expo-asset` was added as a direct dependency: the icon library needs it, and it was only nested
+> inside `expo`.
+>
+> **Only a phone can confirm:** dragging question rows inside the sheet (and that the sheet doesn't
+> scroll instead), the keyboard covering fields, the floating tab bar not covering the last row,
+> and Feather icons drawing.
+
 ---
 
 ## M4 — First launch
