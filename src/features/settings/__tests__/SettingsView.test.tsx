@@ -54,6 +54,22 @@ describe("SettingsView", () => {
     expect(screen.queryByText(text.reminder.noPermission)).toBeNull();
   });
 
+  it("has the morning nudge on at 9 am by default, and turns it off", async () => {
+    const onChange = jest.fn();
+    await inTheme(<SettingsView {...props} onChange={onChange} />);
+    expect(screen.getByText(text.morning.label)).toBeTruthy();
+    expect(screen.getByText("picker 09:00")).toBeTruthy();
+    await fireEvent(screen.getByRole("switch", { name: text.morning.label }), "valueChange", false);
+    expect(onChange).toHaveBeenCalledWith({ morningEnabled: false });
+  });
+
+  it("hides the morning time when the nudge is off", async () => {
+    await inTheme(
+      <SettingsView {...props} settings={{ ...props.settings, morningEnabled: false }} />,
+    );
+    expect(screen.queryByText("picker 09:00")).toBeNull();
+  });
+
   it("warns when notifications are off", async () => {
     await inTheme(<SettingsView {...props} notificationsAllowed={false} />);
     expect(screen.getByText(text.reminder.noPermission)).toBeTruthy();

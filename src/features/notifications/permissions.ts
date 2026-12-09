@@ -2,11 +2,13 @@ import * as Notifications from "expo-notifications";
 import { AndroidImportance } from "expo-notifications";
 import { copy } from "@/lib/copy/en";
 
-/** The one channel the app uses, for the daily check-in reminder. */
+/** The evening check-in reminder. */
 export const CHECK_IN_CHANNEL = "check-in";
+/** The morning nudge, on its own channel so Android can silence it separately. */
+export const MORNING_CHANNEL = "morning";
 
 /**
- * Creates the reminder channel. On Android 13+ the permission prompt doesn't appear until a
+ * Creates the notification channels. On Android 13+ the permission prompt doesn't appear until a
  * channel exists, so this runs before asking.
  */
 export async function ensureChannel(): Promise<void> {
@@ -14,6 +16,11 @@ export async function ensureChannel(): Promise<void> {
     name: copy.notifications.channelName,
     description: copy.notifications.channelDescription,
     importance: AndroidImportance.HIGH,
+  });
+  await Notifications.setNotificationChannelAsync(MORNING_CHANNEL, {
+    name: copy.notifications.morningChannelName,
+    description: copy.notifications.morningChannelDescription,
+    importance: AndroidImportance.DEFAULT,
   });
 }
 

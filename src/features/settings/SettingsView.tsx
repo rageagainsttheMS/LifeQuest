@@ -1,6 +1,6 @@
 import Feather from "@expo/vector-icons/Feather";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, Switch, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Button } from "@/components/Button";
 import { CircleButton } from "@/components/CircleButton";
@@ -116,6 +116,40 @@ export function SettingsView({
           <Text variant="bodyStrong" color={colors.onDangerTint} style={{ width: "100%" }}>
             {text.reminder.noPermission}
           </Text>
+        ) : null}
+      </View>
+
+      {/* Morning nudge */}
+      <View
+        style={{
+          padding: spacing.xl,
+          borderRadius: radius.lg + 8,
+          backgroundColor: colors.surface,
+          gap: spacing.lg,
+        }}
+      >
+        <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+          <View style={{ flex: 1, gap: spacing.xs }}>
+            <Text variant="bodyStrong" style={{ fontSize: 18 }}>
+              {text.morning.label}
+            </Text>
+            <Text muted>{text.morning.help}</Text>
+          </View>
+          <Switch
+            accessibilityLabel={text.morning.label}
+            value={settings.morningEnabled}
+            onValueChange={(morningEnabled) => onChange({ morningEnabled })}
+            trackColor={{ true: colors.primary, false: colors.panel }}
+            thumbColor={colors.surface}
+          />
+        </View>
+        {settings.morningEnabled ? (
+          <TimeField
+            compact
+            value={settings.morningTime}
+            label={text.morning.label}
+            onChange={(morningTime: TimeOfDay) => onChange({ morningTime })}
+          />
         ) : null}
       </View>
 

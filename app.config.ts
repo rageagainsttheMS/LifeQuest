@@ -34,12 +34,6 @@ const config: ExpoConfig = {
       "android.permission.WRITE_EXTERNAL_STORAGE",
       "android.permission.SYSTEM_ALERT_WINDOW",
       "android.permission.VIBRATE",
-      // The app never uses the network: data stays on the phone. Development builds need it to
-      // load code from your PC, so only builds you use day to day block it (EAS sets the profile).
-      ...(process.env.EAS_BUILD_PROFILE === "preview" ||
-      process.env.EAS_BUILD_PROFILE === "production"
-        ? ["android.permission.INTERNET"]
-        : []),
       // No ads and no advertising ID.
       "com.google.android.gms.permission.AD_ID",
     ],
@@ -60,8 +54,11 @@ const config: ExpoConfig = {
     // which Android tints with the colour.
     ["expo-notifications", { icon: "./assets/images/notification-icon.png", color: BRAND_GREEN }],
   ],
-  // A build only takes updates with the same runtime version, so bump `version` whenever a change
-  // needs a new native build.
+  // EAS Update: builds download new JavaScript from Expo on launch (decisions.md, 9 Dec 2026).
+  // Internet is allowed for this; your data still never leaves the phone. A build only takes
+  // updates with the same runtime version, so bump `version` whenever a change needs a new
+  // native build (a new native module or config plugin).
+  updates: { url: "https://u.expo.dev/4925e82e-fa38-4a12-9c79-0c4446142381" },
   runtimeVersion: { policy: "appVersion" },
   owner: "williamwrigleys-team",
   extra: {

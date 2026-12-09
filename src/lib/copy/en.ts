@@ -41,6 +41,10 @@ export const copy = {
     channelDescription: "The evening reminder to check in.",
     reminderTitle: "What did you do today?",
     reminderBody: "A minute to look back, then rest.",
+    morningChannelName: "Morning nudge",
+    morningChannelDescription: "A morning reminder of what you could do today.",
+    morningTitle: "Morning!",
+    morningBody: "Have a look at some positive activities and quests you can do today.",
   },
 
   onboarding: {
@@ -236,6 +240,10 @@ export const copy = {
       paused: (from: string, to: string) => `Paused ${from} – ${to}`,
       noPermission:
         "Notifications are off for Life Quest, so no reminder will arrive. Turn them on in your phone's settings.",
+    },
+    morning: {
+      label: "Morning nudge",
+      help: "A reminder of activities and quests you could do today.",
     },
     holiday: {
       title: "Holiday mode",

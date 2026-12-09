@@ -17,6 +17,9 @@ const timeOfDay = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 export const settingsSchema = z.object({
   name: z.string().max(LIMITS.nameMax).default(""),
   checkInTime: timeOfDay.default("21:00"),
+  /** The morning nudge to look at your activities and quests. */
+  morningEnabled: z.boolean().default(true),
+  morningTime: timeOfDay.default("09:00"),
   snoozeMinutes: z.union([z.literal(15), z.literal(60)]).default(15),
   questsPerNight: z.number().int().min(1).max(LIMITS.questsPerNightMax).default(3),
   /** Net points at which a day becomes Good and Epic (below 0 is Rough). */

@@ -6,10 +6,12 @@ import {
   setNotificationHandler,
 } from "expo-notifications";
 import { copy } from "@/lib/copy/en";
-import { CHECK_IN_CHANNEL, ensureChannel } from "./permissions";
+import { CHECK_IN_CHANNEL, MORNING_CHANNEL, ensureChannel } from "./permissions";
 
-/** Where tapping the reminder goes. */
+/** Where tapping the evening reminder goes. */
 export const REMINDER_URL = "/check-in";
+/** Where tapping the morning nudge goes: Home, with its suggestions and waiting quests. */
+export const MORNING_URL = "/home";
 
 /**
  * Show the reminder even while the app is open. `shouldPlaySound: false` would also hide the
@@ -27,10 +29,11 @@ export function setUpNotificationHandler(): void {
 }
 
 /**
- * Replaces every scheduled reminder with one at each of `times` (see `reminderTimes`). Without
+ * Replaces every scheduled notification: an evening reminder at each of `times` (see
+ * `reminderTimes`) and a morning nudge at each of `mornings` (see `morningTimes`). Without
  * permission it just clears them: nothing would show anyway.
  */
-export async function syncReminders(times: Date[]): Promise<void> {
+export async function syncReminders(times: Date[], mornings: Date[] = []): Promise<void> {
   await cancelAllScheduledNotificationsAsync();
   const permission = await getPermissionsAsync();
   if (!permission.granted) return;
@@ -43,6 +46,16 @@ export async function syncReminders(times: Date[]): Promise<void> {
         data: { url: REMINDER_URL },
       },
       trigger: { type: SchedulableTriggerInputTypes.DATE, date, channelId: CHECK_IN_CHANNEL },
+    });
+  }
+  for (const date of mornings) {
+    await scheduleNotificationAsync({
+      content: {
+        title: copy.notifications.morningTitle,
+        body: copy.notifications.morningBody,
+        data: { url: MORNING_URL },
+      },
+      trigger: { type: SchedulableTriggerInputTypes.DATE, date, channelId: MORNING_CHANNEL },
     });
   }
 }

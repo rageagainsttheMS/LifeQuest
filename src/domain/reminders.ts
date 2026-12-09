@@ -29,3 +29,12 @@ export function reminderTimes(
   }
   return times;
 }
+
+/**
+ * When to send the morning nudge: the next `LIMITS.remindersAhead` mornings at `morningTime`,
+ * skipping holiday days, and today once the time has passed. Checking in doesn't skip it: the
+ * morning comes before the day's check-in.
+ */
+export function morningTimes(now: Date, morningTime: TimeOfDay, holidays: Holiday[]): Date[] {
+  return reminderTimes(now, morningTime, holidays, false);
+}

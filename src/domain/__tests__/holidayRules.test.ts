@@ -1,5 +1,6 @@
 import { holidayProblem } from "../holidays";
-import { reminderTimes } from "../reminders";
+import { morningTimes, reminderTimes } from "../reminders";
+import { DEFAULT_SETTINGS } from "../settings";
 
 const TODAY = "2026-11-29";
 const christmas = { startDay: "2026-12-21", endDay: "2027-01-03", endedEarlyOn: null };
@@ -80,6 +81,27 @@ describe("reminderTimes", () => {
   it("skips holiday days and still schedules 14, starting again the day after", () => {
     const times = reminderTimes(at(2026, 12, 19, 12), "21:00", [christmas], false);
     expect(times).toHaveLength(14);
+    expect(times.slice(0, 4).map((t) => t.getDate())).toEqual([19, 20, 4, 5]);
+  });
+});
+
+describe("morningTimes", () => {
+  const at = (y: number, m: number, d: number, h: number, min = 0) => new Date(y, m - 1, d, h, min);
+
+  it("defaults to on at 9 am", () => {
+    expect(DEFAULT_SETTINGS.morningEnabled).toBe(true);
+    expect(DEFAULT_SETTINGS.morningTime).toBe("09:00");
+  });
+
+  it("schedules the next 14 mornings, from today if 9 am hasn't passed", () => {
+    const times = morningTimes(at(2026, 11, 29, 7), "09:00", []);
+    expect(times).toHaveLength(14);
+    expect(times[0]).toEqual(at(2026, 11, 29, 9));
+    expect(morningTimes(at(2026, 11, 29, 10), "09:00", [])[0]).toEqual(at(2026, 11, 30, 9));
+  });
+
+  it("skips holiday mornings", () => {
+    const times = morningTimes(at(2026, 12, 19, 7), "09:00", [christmas]);
     expect(times.slice(0, 4).map((t) => t.getDate())).toEqual([19, 20, 4, 5]);
   });
 });

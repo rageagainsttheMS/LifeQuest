@@ -178,3 +178,18 @@ to choose. Migration `0003_answer_notes` rebuilds `follow_up_answers` with `answ
 `note` column; each row needs one or the other. The activity's history shows notes under each day.
 The yes-rate counts only Yes/No answers, so a note alone doesn't count for or against it. Older
 backups and drafts load unchanged. Affects M3 and M5.
+
+**Morning nudge (9 Dec 2026).** A second daily notification: "Morning! Have a look at some
+positive activities and quests you can do today." On by default at 9:00 am, with an on/off switch
+and time in Settings. It follows the same rules as the evening reminder: the next 14 mornings are
+scheduled as separate dates and holiday days are skipped. Checking in doesn't skip it. It has its
+own Android channel ("Morning nudge"), so it can be silenced on its own. Tapping it opens Home.
+No design exists for the Settings row; it follows the screen's existing card style. Affects M8.
+
+**EAS Update turned on (9 Dec 2026).** Replaces "INTERNET blocked in daily builds" above. Builds
+now check Expo's update server on launch and download new JavaScript, so changes that don't add
+native code ship with `eas update --channel preview` instead of a new build. This needs the
+`INTERNET` permission, so preview and production builds keep it again. The app's own code still
+never sends your data anywhere: the only network traffic is the update check. `runtimeVersion`
+follows the app version, so bump `version` in `app.config.ts` whenever a change needs a new build;
+an old build then ignores updates it can't run. Affects M9.
